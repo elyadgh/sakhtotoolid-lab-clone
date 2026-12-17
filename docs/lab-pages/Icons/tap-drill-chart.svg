@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" rx="24" fill="#1f2535" stroke="#2a3050" stroke-width="2"/>
+
+  <!-- tapped hole cross-section: two walls with thread teeth facing the bore -->
+  <g fill="#39414f" stroke="#2a3050" stroke-width="2">
+    <path d="M28 44 H172 V86 L162 100 L152 86 L142 100 L132 86 L122 100 L112 86
+             L102 100 L92 86 L82 100 L72 86 L62 100 L52 86 L42 100 L32 86 Z"/>
+    <path d="M28 156 H172 V114 L162 100 L152 114 L142 100 L132 114 L122 100 L112 114
+             L102 100 L92 114 L82 100 L72 114 L62 100 L52 114 L42 100 L32 114 Z"/>
+  </g>
+
+  <!-- the metal the tap removes -->
+  <g fill="#c8a05a" opacity="0.85">
+    <path d="M32 86 L42 100 L52 86 L62 100 L72 86 L82 100 L92 86 L102 100
+             L112 86 L122 100 L132 86 L142 100 L152 86 L162 100 L172 86 V78 H32 Z"/>
+    <path d="M32 114 L42 100 L52 114 L62 100 L72 114 L82 100 L92 114 L102 100
+             L112 114 L122 100 L132 114 L142 100 L152 114 L162 100 L172 114 V122 H32 Z"/>
+  </g>
+
+  <!-- major diameter reference -->
+  <line x1="24" y1="78" x2="176" y2="78" stroke="#ff8f6b" stroke-width="2" stroke-dasharray="7 5"/>
+  <line x1="24" y1="122" x2="176" y2="122" stroke="#ff8f6b" stroke-width="2" stroke-dasharray="7 5"/>
+
+  <!-- centreline -->
+  <line x1="20" y1="100" x2="180" y2="100" stroke="#6b7a99" stroke-width="1.6" stroke-dasharray="16 5 4 5"/>
+
+  <!-- drill body entering from the left -->
+  <rect x="14" y="92" width="26" height="16" rx="3" fill="#c8a05a"/>
+</svg>

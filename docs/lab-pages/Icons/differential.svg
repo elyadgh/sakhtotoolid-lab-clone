@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <rect width="200" height="200" rx="24" fill="#1f2535" stroke="#2a3050" stroke-width="2"/>
+  <!-- half-shafts and wheels -->
+  <rect x="22" y="93" width="156" height="14" rx="3" fill="#4f8ef7"/>
+  <rect x="100" y="93" width="78" height="14" rx="3" fill="#2ec4a6"/>
+  <rect x="10" y="62" width="22" height="76" rx="6" fill="#2b313d" stroke="#5c6577" stroke-width="2"/>
+  <rect x="168" y="62" width="22" height="76" rx="6" fill="#2b313d" stroke="#5c6577" stroke-width="2"/>
+  <!-- case (carrier) -->
+  <rect x="68" y="66" width="64" height="68" rx="8" fill="none" stroke="#e8734a" stroke-width="5"/>
+  <!-- side gears -->
+  <path d="M74 80 L88 86 L88 114 L74 120 Z" fill="#7fb3ff"/>
+  <path d="M126 80 L112 86 L112 114 L126 120 Z" fill="#69e0c8"/>
+  <!-- cross pin and spider gears -->
+  <rect x="96" y="70" width="8" height="60" rx="2" fill="#e8734a"/>
+  <path d="M88 72 L112 72 L106 86 L94 86 Z" fill="#b47cff"/>
+  <path d="M88 128 L112 128 L106 114 L94 114 Z" fill="#b47cff"/>
+  <!-- crown wheel and pinion -->
+  <path d="M134 44 L146 50 L146 150 L134 156 Z" fill="#f59e0b"/>
+  <rect x="108" y="18" width="12" height="34" rx="2" fill="#f59e0b"/>
+  <path d="M104 50 L124 50 L132 64 L100 64 Z" fill="#fbbf24"/>
+</svg>

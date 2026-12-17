@@ -1,0 +1,22 @@
+(function(){'use strict';if(document.getElementById('btn-share'))return;function b64urlEncode(u8){var s='';for(var i=0;i<u8.length;i++)s+=String.fromCharCode(u8[i]);return btoa(s).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'')}
+function b64urlDecode(str){str=str.replace(/-/g,'+').replace(/_/g,'/');while(str.length%4)str+='=';var bin=atob(str),u8=new Uint8Array(bin.length);for(var i=0;i<bin.length;i++)u8[i]=bin.charCodeAt(i);return u8}
+function deflateBytes(u8){var cs=new CompressionStream('deflate-raw');return new Response(new Blob([u8]).stream().pipeThrough(cs)).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+function inflateBytes(u8){var ds=new DecompressionStream('deflate-raw');return new Response(new Blob([u8]).stream().pipeThrough(ds)).arrayBuffer().then(function(b){return new Uint8Array(b)})}
+var SHARE_MAX=1800;var SKIP_TYPES={file:1,password:1,submit:1,button:1,image:1,reset:1};var SKIP_IDS=/^(pp-|quiz-|qq-|ans|answer)/i;function controls(){var out=[],els=document.querySelectorAll('input[id], select[id]');for(var i=0;i<els.length;i++){var el=els[i];if(el.tagName==='INPUT'&&SKIP_TYPES[el.type])continue;if(SKIP_IDS.test(el.id))continue;if(el.closest&&el.closest('.user-guide, .seo-article, .quiz-panel, #quiz-panel, .practice-panel, #practice-panel, .question-panel'))continue;out.push(el)}
+return out}
+function readParams(){var p={},els=controls();for(var i=0;i<els.length;i++){var el=els[i];p[el.id]=(el.type==='checkbox'||el.type==='radio')?(el.checked?1:0):el.value}
+return p}
+function applyParams(p){var els=controls(),n=0;for(var i=0;i<els.length;i++){var el=els[i];if(!(el.id in p))continue;var v=p[el.id];if(el.type==='checkbox'||el.type==='radio'){var want=!!(+v);if(el.checked!==want){el.checked=want;fire(el)}else el.checked=want}else if(el.value!==String(v)){el.value=String(v);fire(el)}
+n++}
+return n}
+function fire(el){try{el.dispatchEvent(new Event('input',{bubbles:!0}))}catch(e){}
+try{el.dispatchEvent(new Event('change',{bubbles:!0}))}catch(e){}}
+function makeButton(){var host=document.querySelector('.head-actions');if(!host)return null;var b=document.createElement('button');b.id='btn-share';b.className='btn-link';b.type='button';b.title='Copy a shareable link to this exact setup';b.setAttribute('aria-label','Copy shareable link to this setup');b.innerHTML='🔗 Share<span class="btn-share-ext"> your setup</span>';var guide=host.querySelector('.btn-guide');if(guide)host.insertBefore(b,guide);else host.appendChild(b);return b}
+function flash(label,ok){var b=document.getElementById('btn-share');if(!b)return;if(b._orig==null)b._orig=b.innerHTML;clearTimeout(b._ft);b.textContent=label;b.style.color=ok===!1?'#ff6b6b':(ok?'#43c66a':'');b._ft=setTimeout(function(){b.innerHTML=b._orig;b.style.color=''},1900)}
+function shareLink(){try{var json=JSON.stringify(readParams());var U=new TextEncoder().encode(json);var canZip=(typeof CompressionStream!=='undefined');var zipped=canZip?deflateBytes(U):Promise.resolve(null);return zipped.then(function(z){var useZip=!!(z&&z.length<U.length);var body=useZip?z:U;var out=new Uint8Array(body.length+1);out[0]=useZip?1:0;out.set(body,1);var enc=b64urlEncode(out);if(enc.length>SHARE_MAX){flash('⚠ Too big',!1);return}
+var url=location.origin+location.pathname+'#c='+enc;try{window.history.replaceState(null,'','#c='+enc)}catch(e){}
+if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(url).then(function(){flash('✓ Link copied!',!0)},function(){flash('↑ In address bar')})}else{flash('↑ In address bar')}}).catch(function(){flash('✗ Failed',!1)})}catch(e){flash('✗ Failed',!1);return Promise.resolve()}}
+function loadFromHash(){var h=location.hash||'';if(h.indexOf('#c=')!==0)return;var enc=h.slice(3);Promise.resolve().then(function(){var all=b64urlDecode(enc),flag=all[0],body=all.subarray(1);return(flag===1)?inflateBytes(body):Promise.resolve(body)}).then(function(U){var p=JSON.parse(new TextDecoder().decode(U));if(!p||typeof p!=='object'||Array.isArray(p))return;applyParams(p)}).catch(function(){})}
+function boot(){if(!controls().length)return;var b=makeButton();if(!b)return;b.addEventListener('click',shareLink);setTimeout(loadFromHash,0)}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',boot);else boot()})()
+;

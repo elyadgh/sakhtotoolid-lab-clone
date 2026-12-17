@@ -1,0 +1,6 @@
+(function(){'use strict';var DELIMS=[{left:'\\[',right:'\\]',display:!0},{left:'\\(',right:'\\)',display:!1}];var TARGETS=['lp-eq-body','calc-modal-body'];function render(el){if(!el||!window.renderMathInElement)return;try{window.renderMathInElement(el,{delimiters:DELIMS,throwOnError:!1,ignoredTags:['script','noscript','style','textarea','pre']})}catch(e){}}
+function setupObservers(){if(!window.MutationObserver)return;TARGETS.forEach(function(id){var el=document.getElementById(id);if(!el)return;var pending=!1;var obs=new MutationObserver(function(){if(pending)return;pending=!0;setTimeout(function(){pending=!1;render(el)},0)});obs.observe(el,{childList:!0,subtree:!0,characterData:!0});render(el)})}
+function init(){if(window.renderMathInElement){setupObservers();return}
+var attempts=0;var iv=setInterval(function(){attempts++;if(window.renderMathInElement){clearInterval(iv);setupObservers()}else if(attempts>100){clearInterval(iv)}},200)}
+window.MMLatex={render:render};if(document.readyState==='loading'){document.addEventListener('DOMContentLoaded',init)}else{init()}})()
+;
