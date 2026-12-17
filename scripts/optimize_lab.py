@@ -89,7 +89,6 @@ CSS_WP_BLOAT_MARKERS = [
     "html{line-height:1.15;-webkit-text-size-adjust:100%}",
 ]
 
-# Replace hardcoded dark-blue/indigo hex values inside .shl-wrap CSS files with CSS vars
 SHL_HEX_TO_VAR = [
     (re.compile(r"#0d1117\b", re.IGNORECASE), "var(--bg)"),
     (re.compile(r"#0b0d12\b", re.IGNORECASE), "var(--bg)"),
@@ -101,7 +100,6 @@ SHL_HEX_TO_VAR = [
     (re.compile(r"#2a3050\b", re.IGNORECASE), "var(--border)"),
 ]
 
-# Replace hardcoded dark-navy / purple translucent rgb() tints with neutral theme tokens
 SHL_RGB_TO_VAR = [
     (re.compile(r"rgba?\(\s*139[\s,]+157[\s,]+195\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--border)"),
     (re.compile(r"rgba?\(\s*30[\s,]+38[\s,]+66\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--surface)"),
@@ -134,9 +132,11 @@ def clean_title(raw_title):
 
 
 def normalize_rel(base_dir, rel_path):
-    if not rel_path or rel_path.startswith(("http://", "https://", "data:", "#", "mailto:", "javascript:")):
+    if not rel_path or rel_path.startswith(("http://", "https://", "data:", "#", "mailto:", "javascript:", "blob:")):
         return None
-    clean = rel_path.split("#")[0].split("?")[0]
+    clean = rel_path.split("#")[0].split("?")[0].strip()
+    if not clean:
+        return None
     return os.path.normpath(os.path.join(base_dir, clean))
 
 
@@ -222,7 +222,6 @@ def should_keep_external_css(href, full_path):
 
 
 def harmonize_shl_css_file(full_path, touched_set):
-    """Replace hardcoded navy/purple tints & AI gradients in .shl-wrap CSS files with theme vars."""
     abs_p = os.path.abspath(full_path)
     if abs_p in touched_set:
         return False
@@ -244,7 +243,6 @@ def harmonize_shl_css_file(full_path, touched_set):
     for pattern, var_expr in SHL_RGB_TO_VAR:
         updated = pattern.sub(var_expr, updated)
 
-    # Flatten panel gradients created from surface/bg vars (e.g. .learn-panels, .canvas-action-bar)
     updated = re.sub(
         r"background\s*:\s*linear-gradient\(\s*180deg\s*,\s*var\(--(?:surface|surface2|bg)\)\s*,\s*var\(--(?:surface|surface2|bg)\)\s*\)",
         "background:var(--surface)",
@@ -252,7 +250,6 @@ def harmonize_shl_css_file(full_path, touched_set):
         flags=re.IGNORECASE,
     )
 
-    # Strip AI purple/pink/orange/teal button & heading gradients
     updated = re.sub(
         r"background\s*:\s*linear-gradient\([^;{}]*(?:#4f8ef7|#a78bfa|#f5c842|#d4922a|#f5cf6e|#0a66c2|#7c4dff|#9575ff|#b388ff|#ba68c8|#9c27b0|#ce93d8|#00a896|#00695c|#ef6c00|#e91e63|#e65100|#00bfa5)[^;{}]*\)",
         "background:var(--accent)",
@@ -583,13 +580,127 @@ def build_swiss_hub(simulators, categories_order):
         f.write(hub_html)
 
 
+def collect_referenced_files():
+    """Find every asset file under docs/ referenced by HTML, CSS, JS, or catalog.json."""
+    referenced = set()
+    docs_abs = os.path.abspath(DOCS_DIR)
+    lab_abs = os.path.abspath(LAB_DIR)
+
+    def add_candidate(base_dir, raw):
+        p = normalize_rel(base_dir, raw)
+        if p:
+            ap = os.path.abspath(p)
+            if ap.startswith(docs_abs) and os.path.isfile(ap):
+                referenced.add(ap)
+
+    path_regex = re.compile(
+        r"""((?:(?:\.\./)+|\./|/)?(?:wp-content|wp-includes|lab-pages|assets)/[A-Za-z0-9._/\-@]+)"""
+    )
+
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in files:
+            if not fn.endswith((".html", ".css", ".js", ".json")):
+                continue
+            fpath = os.path.join(root, fn)
+            txt = read_text_safe(fpath)
+            if not txt:
+                continue
+
+            for m in re.findall(r"""(?:href|src)=["']([^"']+)["']""", txt):
+                add_candidate(root, m)
+            for m in re.findall(r"""srcset=["']([^"']+)["']""", txt):
+                for part in m.split(","):
+                    tok = part.strip().split()
+                    if tok:
+                        add_candidate(root, tok[0])
+            for m in re.findall(r"""url\(\s*['"]?([^)'"]+)['"]?\s*\)""", txt):
+                add_candidate(root, m)
+            for m in path_regex.findall(txt):
+                add_candidate(root, m)
+                if fn == "catalog.json":
+                    add_candidate(lab_abs, m)
+                stripped = re.sub(r"^(?:\.\./|\./|/)+", "", m)
+                add_candidate(docs_abs, stripped)
+
+    return referenced
+
+
+def prune_unused_assets():
+    """Delete unreferenced files in docs/wp-content, docs/wp-includes, and docs/lab-pages, plus empty dirs."""
+    referenced = collect_referenced_files()
+    removed_count = 0
+    removed_bytes = 0
+    removed_by_area = {}
+
+    prune_roots = [
+        ("wp-content/plugins", os.path.join(DOCS_DIR, "wp-content", "plugins")),
+        ("wp-content/uploads", os.path.join(DOCS_DIR, "wp-content", "uploads")),
+        ("wp-content/litespeed", os.path.join(DOCS_DIR, "wp-content", "litespeed")),
+        ("wp-includes", os.path.join(DOCS_DIR, "wp-includes")),
+        ("lab-pages", os.path.join(DOCS_DIR, "lab-pages")),
+    ]
+
+    for label, pr in prune_roots:
+        if not os.path.exists(pr):
+            continue
+        area_cnt = 0
+        area_bytes = 0
+        for root, _, files in os.walk(pr):
+            for fn in files:
+                fpath = os.path.abspath(os.path.join(root, fn))
+                if fpath not in referenced:
+                    try:
+                        sz = os.path.getsize(fpath)
+                        os.remove(fpath)
+                        removed_count += 1
+                        removed_bytes += sz
+                        area_cnt += 1
+                        area_bytes += sz
+                    except Exception:
+                        pass
+        removed_by_area[label] = (area_cnt, area_bytes)
+
+    removed_dirs = 0
+    for root, dirs, files in os.walk(DOCS_DIR, topdown=False):
+        if os.path.abspath(root) == os.path.abspath(DOCS_DIR):
+            continue
+        try:
+            if not os.listdir(root):
+                os.rmdir(root)
+                removed_dirs += 1
+        except Exception:
+            pass
+
+    return removed_count, removed_bytes, removed_dirs, removed_by_area
+
+
+def verify_local_assets():
+    """Verify no HTML or CSS file under docs/ points to a missing local file."""
+    broken = []
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in files:
+            if not fn.endswith((".html", ".css")):
+                continue
+            fpath = os.path.join(root, fn)
+            txt = read_text_safe(fpath)
+            refs = []
+            if fn.endswith(".html"):
+                refs.extend(re.findall(r"""(?:href|src)=["']([^"']+)["']""", txt))
+            refs.extend(re.findall(r"""url\(\s*['"]?([^)'"]+)['"]?\s*\)""", txt))
+            for raw in refs:
+                p = normalize_rel(root, raw)
+                if p and not os.path.exists(p):
+                    broken.append((os.path.relpath(fpath, DOCS_DIR), raw))
+    return broken
+
+
 def main():
     catalog_map, cat_order = load_existing_catalog()
     slugs = sorted(
         d for d in os.listdir(LAB_DIR)
         if os.path.isdir(os.path.join(LAB_DIR, d)) and os.path.exists(os.path.join(LAB_DIR, d, "index.html"))
     )
-    print(f"[*] Harmonizing Learning Panels & Swiss Minimal v3 across {len(slugs)} simulators...", flush=True)
+    print(f"[*] Processing {len(slugs)} simulators and pruning unused assets...", flush=True)
 
     touched_css = set()
     final_simulators = []
@@ -628,11 +739,28 @@ def main():
 
     build_swiss_hub(final_simulators, cat_order)
 
-    print("\n================ SWISS MINIMAL V3 SUMMARY ================", flush=True)
-    print(f"Simulators updated:   {len(final_simulators)} / {len(slugs)}", flush=True)
-    print(f"Harmonized CSS files: {len(touched_css)}", flush=True)
+    removed_cnt, removed_bytes, removed_dirs, by_area = prune_unused_assets()
+    broken = verify_local_assets()
+
+    rem_files = 0
+    rem_bytes = 0
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in files:
+            rem_files += 1
+            rem_bytes += os.path.getsize(os.path.join(root, fn))
+
+    print("\n================ DEEP CLEANUP SUMMARY ================", flush=True)
+    print(f"Simulators verified:  {len(final_simulators)} / {len(slugs)}", flush=True)
+    print(f"Removed unused files: {removed_cnt} files ({removed_bytes/1024/1024:.2f} MB), {removed_dirs} empty dirs", flush=True)
+    for area, (c, b) in by_area.items():
+        if c:
+            print(f"  - {area}: {c} files ({b/1024/1024:.2f} MB)", flush=True)
+    print(f"Remaining in docs/:   {rem_files} files ({rem_bytes/1024/1024:.2f} MB)", flush=True)
+    print(f"Broken local refs:    {len(broken)}", flush=True)
+    for src_f, raw_ref in broken[:15]:
+        print(f"  [!] {src_f} -> {raw_ref}", flush=True)
     print(f"Errors:               {len(errors)}", flush=True)
-    print("==========================================================", flush=True)
+    print("======================================================", flush=True)
 
     r = subprocess.run(
         ["cargo", "test", "--manifest-path", "crates/sim-core/Cargo.toml"],
