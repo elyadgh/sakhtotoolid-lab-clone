@@ -1,278 +1,53 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-optimized="true">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v2">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>آزمایشگاه شبیه‌سازهای ساخت و تولید (122 ابزار آفلاین)</title>
+  <title>آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../wp-content/uploads/2026/10/new_favicon-150x150.png">
-  <style>
-
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('../wp-content/uploads/2026/10/Vazirmatn-FD-Regular.woff2') format('woff2');
-  font-weight: 400;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('../wp-content/uploads/2026/10/Vazirmatn-FD-Medium.woff2') format('woff2');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Vazirmatn';
-  src: url('../wp-content/uploads/2026/10/Vazirmatn-FD-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-@font-face {
-  font-family: 'Pinar';
-  src: url('../wp-content/uploads/2026/10/Pinar-FD-Bold.woff2') format('woff2');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-:root {
-  --bg: #f8fafc;
-  --surface: #ffffff;
-  --border: #e2e8f0;
-  --text: #0f172a;
-  --muted: #64748b;
-  --accent: #0284c7;
-  --accent-soft: #e0f2fe;
-}
-html[data-theme="dark"] {
-  --bg: #0b1120;
-  --surface: #111827;
-  --border: #1f2937;
-  --text: #f1f5f9;
-  --muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent-soft: #0c4a6e;
-}
-* { box-sizing: border-box; }
-body {
-  margin: 0;
-  font-family: 'Vazirmatn', system-ui, -apple-system, sans-serif;
-  background: var(--bg);
-  color: var(--text);
-  line-height: 1.6;
-}
-.wrap {
-  max-width: 1180px;
-  margin: 0 auto;
-  padding: 20px 16px 48px;
-}
-header.top {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  margin-bottom: 18px;
-}
-.brand h1 {
-  font-family: 'Pinar', 'Vazirmatn', sans-serif;
-  font-size: 22px;
-  margin: 0 0 2px;
-}
-.brand p {
-  margin: 0;
-  font-size: 13px;
-  color: var(--muted);
-}
-.toolbar {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-.btn {
-  cursor: pointer;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 8px 12px;
-  font-family: inherit;
-  font-size: 13px;
-  font-weight: 500;
-}
-.btn:hover { border-color: var(--accent); }
-.search-box {
-  position: relative;
-  margin-bottom: 14px;
-}
-.search-box input {
-  width: 100%;
-  padding: 12px 16px;
-  font-family: inherit;
-  font-size: 14px;
-  background: var(--surface);
-  color: var(--text);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  outline: none;
-}
-.search-box input:focus { border-color: var(--accent); }
-.search-kbd {
-  position: absolute;
-  left: 12px;
-  top: 50%;
-  transform: translateY(-50%);
-  font-size: 11px;
-  color: var(--muted);
-  border: 1px solid var(--border);
-  border-radius: 6px;
-  padding: 2px 6px;
-  pointer-events: none;
-}
-.cats {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-.cat-pill {
-  cursor: pointer;
-  border: 1px solid var(--border);
-  background: var(--surface);
-  color: var(--muted);
-  border-radius: 999px;
-  padding: 5px 12px;
-  font-family: inherit;
-  font-size: 12.5px;
-  transition: all .15s;
-}
-.cat-pill.active {
-  background: var(--accent);
-  color: #fff;
-  border-color: var(--accent);
-}
-.meta-row {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  font-size: 12.5px;
-  color: var(--muted);
-  margin-bottom: 12px;
-}
-.grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(195px, 1fr));
-  gap: 12px;
-}
-.card {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  text-align: center;
-  gap: 10px;
-  padding: 16px 12px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  text-decoration: none;
-  color: var(--text);
-  transition: transform .12s, border-color .15s;
-}
-.card:hover {
-  transform: translateY(-2px);
-  border-color: var(--accent);
-}
-.card img {
-  width: 48px;
-  height: 48px;
-  object-fit: contain;
-}
-.card .fallback-ico {
-  width: 48px;
-  height: 48px;
-  border-radius: 12px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  font-weight: 700;
-  font-size: 18px;
-}
-.card .name {
-  font-size: 13.5px;
-  font-weight: 600;
-  line-height: 1.4;
-}
-.card .tags {
-  font-size: 11px;
-  color: var(--muted);
-}
-.empty {
-  text-align: center;
-  padding: 40px 12px;
-  color: var(--muted);
-  display: none;
-}
-.rust-badge {
-  display: none;
-  font-size: 11px;
-  padding: 3px 8px;
-  border-radius: 999px;
-  background: var(--accent-soft);
-  color: var(--accent);
-  font-weight: 600;
-}
-  </style>
+  <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="../assets/swiss-minimal.css">
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <div class="brand">
-        <h1>آزمایشگاه شبیه‌سازهای ساخت و تولید</h1>
-        <p>نسخه سبک، آفلاین و بدون اضافات وردپرس — قابل اجرا در وب و اپلیکیشن Rust/Tauri</p>
+  <div class="hub-wrap">
+    <header class="hub-header">
+      <div class="hub-title-group">
+        <h1>آزمایشگاه ساخت و تولید</h1>
+        <span class="hub-count" id="count">122 ابزار</span>
       </div>
-      <div class="toolbar">
-        <span id="rust-badge" class="rust-badge">Rust / Tauri Engine</span>
-        <button type="button" class="btn" id="theme-btn">تیره / روشن</button>
-      </div>
+      <button type="button" class="st-theme-btn" id="theme-btn">تم روشن</button>
     </header>
 
-    <div class="search-box">
-      <input id="q" type="search" placeholder="جستجوی سریع بین 122 شبیه‌ساز (مثلاً کولیس، تراش، CNC، جوش، یاتاقان)..." autocomplete="off">
-      <span class="search-kbd">Ctrl+K</span>
+    <div class="hub-controls">
+      <div class="hub-search">
+        <input id="q" type="search" placeholder="جستجو در ابزارها (کولیس، تراش، CNC، خم‌کاری، یاتاقان...)" autocomplete="off">
+        <span class="hub-kbd">Ctrl+K</span>
+      </div>
+      <div class="hub-cats" id="cats"></div>
     </div>
 
-    <div class="cats" id="cats"></div>
-
-    <div class="meta-row">
-      <span id="count"></span>
-      <span>تمام ابزارها کاملاً محلی اجرا می‌شوند</span>
-    </div>
-
-    <div class="grid" id="grid"></div>
-    <div class="empty" id="empty">شبیه‌سازی با این عبارت پیدا نشد.</div>
+    <div class="hub-grid" id="grid"></div>
+    <div class="hub-empty" id="empty">موردی یافت نشد.</div>
   </div>
 
   <script>
     const DATA = {"categories": ["ریاضیات و نمودار ها", "اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها", "علوم پایه", "مقاومت مصالح", "محاسبه‌گرهای مهندسی", "کارگاه و تولید", "مهندسی حرارت و سیالات", "ابزارآلات اندازه‌گیری", "آزمایشگاه‌های مجازی", "سه‌بعدی", "مکانیک و حرکت"], "simulators": [{"slug": "area-calculator", "title": "محاسبه محیط و مساحت", "icon": "../wp-content/uploads/2026/11/area-calculator.svg", "categories": ["ریاضیات و نمودار ها"]}, {"slug": "automatic-transmission", "title": "انتقال قدرت اتوماتیک", "icon": "../wp-content/uploads/2026/12/automatic-transmission.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "balance-chemical-equations", "title": "موازنه شیمیایی", "icon": "../wp-content/uploads/2026/11/balance-chemical-equations.svg", "categories": ["علوم پایه"]}, {"slug": "beam-bending", "title": "تحلیل تیر", "icon": "../wp-content/uploads/2026/11/beam-bending.svg", "categories": ["مقاومت مصالح"]}, {"slug": "bearing-life", "title": "عمر یاتاقان", "icon": "../wp-content/uploads/2026/11/bearing-life.svg", "categories": ["محاسبه‌گرهای مهندسی"]}, {"slug": "bearing-selection", "title": "انتخاب یاتاقان", "icon": "../wp-content/uploads/2026/11/bearing-selection.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "belt-drive", "title": "انتقال تسمه و زنجیر", "icon": "../wp-content/uploads/2026/11/belt-drive.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "bend-radius", "title": "محاسبه پارامتر های خم‌کاری", "icon": "../wp-content/uploads/2026/11/bend-radius.svg", "categories": ["کارگاه و تولید", "محاسبه‌گرهای مهندسی"]}, {"slug": "bernoullis-principle", "title": "اصل برنولی", "icon": "../wp-content/uploads/2026/11/bernoullis-principle.svg", "categories": ["مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "bevel-protractor", "title": "نقاله زاویه‌سنج", "icon": "../wp-content/uploads/2026/11/bevel-protractor.svg", "categories": ["ابزارآلات اندازه‌گیری"]}, {"slug": "bolted-joint", "title": "طراحی اتصالات پیچی", "icon": "../wp-content/uploads/2026/11/bolted-joint.svg", "categories": ["کارگاه و تولید", "مقاومت مصالح"]}, {"slug": "boyles-law", "title": "قانون بویل", "icon": "../wp-content/uploads/2026/11/boyles-law.svg", "categories": ["مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "build-your-atom", "title": "اتم خود را بساز!", "icon": "../wp-content/uploads/2026/11/build-your-atom.svg", "categories": ["علوم پایه"]}, {"slug": "build-your-crystal", "title": "بلور خود را بساز!", "icon": "../wp-content/uploads/2026/11/build-your-crystal.svg", "categories": ["علوم پایه"]}, {"slug": "buoyancy", "title": "قانون بویانس و شناوری", "icon": "../wp-content/uploads/2026/11/buoyancy.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "calculus-visualizer", "title": "رسم حسابان", "icon": "../wp-content/uploads/2026/11/calculus-visualizer.svg", "categories": ["ریاضیات و نمودار ها"]}, {"slug": "cam-follower", "title": "پیرو بادامک", "icon": "../wp-content/uploads/2026/11/cam-follower.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "carburetor", "title": "کاربراتور", "icon": "../wp-content/uploads/2026/12/carburetor.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "centrifugal-governor", "title": "رگولاتور گریز از مرکز", "icon": "../wp-content/uploads/2026/11/centrifugal-governor.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "centrifugal-pump", "title": "دستگاه آزمون پمپ گریز از مرکز", "icon": "../wp-content/uploads/2026/11/centrifugal-pump.svg", "categories": ["آزمایشگاه‌های مجازی"]}, {"slug": "charles-law", "title": "قانون چارلز", "icon": "../wp-content/uploads/2026/11/charles-law.svg", "categories": ["مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "chemical-bonds", "title": "پیوندهای شیمیایی", "icon": "../wp-content/uploads/2026/11/chemical-bonds.svg", "categories": ["علوم پایه"]}, {"slug": "clutch-system", "title": "سیستم کلاچ", "icon": "../wp-content/uploads/2026/12/clutch-system.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "cnc-gcode", "title": "CNC g-code", "icon": "../wp-content/uploads/2026/11/cnc-gcode.svg", "categories": ["سه‌بعدی", "کارگاه و تولید"]}, {"slug": "collision-momentum", "title": "برخورد و تکانه", "icon": "../wp-content/uploads/2026/11/collision-momentum.svg", "categories": ["مکانیک و حرکت", "علوم پایه"]}, {"slug": "column-buckling", "title": "کمانش ستون", "icon": "../wp-content/uploads/2026/11/column-buckling.svg", "categories": ["محاسبه‌گرهای مهندسی", "مقاومت مصالح"]}, {"slug": "continuity-equation", "title": "معادله پیوستگی", "icon": "../wp-content/uploads/2026/11/continuity-equation.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "crack-propagation", "title": "رشد ترک و طول بحرانی ترک", "icon": "../wp-content/uploads/2026/11/crack-propagation.svg", "categories": ["مقاومت مصالح"]}, {"slug": "dial-caliper", "title": "کولیس ساعتی", "icon": "../wp-content/uploads/2026/11/dial-caliper.svg", "categories": ["سه‌بعدی", "ابزارآلات اندازه‌گیری"]}, {"slug": "dial-gauge", "title": "ساعت اندیکاتور", "icon": "../wp-content/uploads/2026/11/Dial_gauge.png", "categories": ["سه‌بعدی", "ابزارآلات اندازه‌گیری"]}, {"slug": "differential", "title": "سیستم دیفرانسیل", "icon": "../wp-content/uploads/2026/12/differential.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "drilling-machine", "title": "ماشین مته", "icon": "../wp-content/uploads/2026/11/drilling-machine.svg", "categories": ["سه‌بعدی", "کارگاه و تولید"]}, {"slug": "electro-pneumatic-circuit", "title": "مدار الکتروپنوماتیک", "icon": "../wp-content/uploads/2026/11/electro-pneumatic-circuit.svg", "categories": ["آزمایشگاه‌های مجازی"]}, {"slug": "escape-velocity", "title": "سرعت گریز", "icon": "../wp-content/uploads/2026/11/escape-velocity.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "fatigue-life", "title": "عمر خستگی", "icon": "../wp-content/uploads/2026/11/fatigue-life.svg", "categories": ["محاسبه‌گرهای مهندسی"]}, {"slug": "fatigue-testing", "title": "آزمون خستگی", "icon": "../wp-content/uploads/2026/11/fatigue-testing.svg", "categories": ["آزمایشگاه‌های مجازی", "مقاومت مصالح"]}, {"slug": "fluid-flow", "title": "جریان سیال در لوله ها", "icon": "../wp-content/uploads/2026/11/fluid-flow.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "flywheel", "title": "فلایویل", "icon": "../wp-content/uploads/2026/11/flywheel-energy.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "flywheel-energy", "title": "محاسبه انرژی فلایویل", "icon": "../wp-content/uploads/2026/11/flywheel-energy.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "four-bar-linkage", "title": "مکانیزم چهارمیله‌ای", "icon": "../wp-content/uploads/2026/11/four-bar-linkage.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "four-stroke-engine", "title": "موتور چهار زمانه", "icon": "../wp-content/uploads/2026/11/four-stroke-engine.svg", "categories": ["اجزاء وسایل نقلیه", "مهندسی حرارت و سیالات", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "free-body-diagram", "title": "دیاگرام جسم آزاد", "icon": "../wp-content/uploads/2026/11/free-body-diagram.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "free-fall", "title": "سقوط آزاد", "icon": "../wp-content/uploads/2026/11/free-fall.svg", "categories": ["مکانیک و حرکت", "علوم پایه"]}, {"slug": "friction", "title": "نیروهای اصطکاک و تماس", "icon": "../wp-content/uploads/2026/11/friction.svg", "categories": ["مکانیک و حرکت", "علوم پایه"]}, {"slug": "gdt-trainer", "title": "تمرین GD&T", "icon": "../wp-content/uploads/2026/11/gdt-trainer.svg", "categories": ["کارگاه و تولید"]}, {"slug": "gear-trains", "title": "محاسبه‌گر مجموعه چرخ‌دنده‌ها", "icon": "../wp-content/uploads/2026/11/gear-trains.svg", "categories": ["محاسبه‌گرهای مهندسی", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "gearbox", "title": "گیربکس", "icon": "../wp-content/uploads/2026/12/gearbox.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "geneva-mechanism", "title": "مکانیزم ژنوای", "icon": "../wp-content/uploads/2026/11/geneva-mechanism.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "governor", "title": "رگولاتور", "icon": "../wp-content/uploads/2026/11/centrifugal-governor.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "gyroscope", "title": "ژیروسکوپ", "icon": "../wp-content/uploads/2026/11/gyroscope.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "hardness-testing", "title": "آزمون سختی سنجی", "icon": "../wp-content/uploads/2026/11/hardness-testing.svg", "categories": ["کارگاه و تولید", "مقاومت مصالح"]}, {"slug": "heat-exchanger", "title": "تبادل حرارت", "icon": "../wp-content/uploads/2026/11/heat-exchanger.svg", "categories": ["محاسبه‌گرهای مهندسی", "مهندسی حرارت و سیالات"]}, {"slug": "heat-transfer", "title": "انتقال حرارت", "icon": "../wp-content/uploads/2026/11/heat-transfer.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "heat-treatment", "title": "عملیات حرارتی", "icon": "../wp-content/uploads/2026/11/heat-treatment.svg", "categories": ["سه‌بعدی"]}, {"slug": "height-gauge", "title": "کولیس پایه‌دار", "icon": "../wp-content/uploads/2026/11/height-gauge.svg", "categories": ["سه‌بعدی", "ابزارآلات اندازه‌گیری"]}, {"slug": "hookes-law", "title": "قانون هوک", "icon": "../wp-content/uploads/2026/11/hookes-law.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "hydraulic-brake-system", "title": "ترمز هیدرولیک", "icon": "../wp-content/uploads/2026/12/hydraulic-brake-system.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "hydraulic-circuit", "title": "مدار هیدرولیکی", "icon": "../wp-content/uploads/2026/11/hydraulic-circuit.svg", "categories": ["کارگاه و تولید"]}, {"slug": "hydraulic-cylinder", "title": "سیلندر هیدرولیکی", "icon": "../wp-content/uploads/2026/11/hydraulic-cylinder.svg", "categories": ["محاسبه‌گرهای مهندسی"]}, {"slug": "hydraulic-turbine", "title": "دستگاه آزمون توربین هیدرولیک", "icon": "../wp-content/uploads/2026/11/hydraulic-turbine.svg", "categories": ["آزمایشگاه‌های مجازی"]}, {"slug": "ideal-gas-law", "title": "قانون گازهای ایده آل", "icon": "../wp-content/uploads/2026/11/ideal-gas-law.svg", "categories": ["مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "impact-testing", "title": "آزمون ضربه – شارپی و آیزود", "icon": "../wp-content/uploads/2026/11/impact-testing.svg", "categories": ["کارگاه و تولید", "آزمایشگاه‌های مجازی", "مقاومت مصالح"]}, {"slug": "lathe-machine", "title": "ماشین تراش", "icon": "../wp-content/uploads/2026/11/lathe-machine.svg", "categories": ["سه‌بعدی", "کارگاه و تولید"]}, {"slug": "machining-calculator", "title": "محاسبات ماشین‌کاری", "icon": "../wp-content/uploads/2026/11/machining-calculator.svg", "categories": ["محاسبه‌گرهای مهندسی"]}, {"slug": "marine-diesel-engine", "title": "موتور دیزل دریایی", "icon": "../wp-content/uploads/2026/12/marine-diesel-engine.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "math-graphing", "title": "رسم نمودار", "icon": "../wp-content/uploads/2026/11/math-graphing.svg", "categories": ["ریاضیات و نمودار ها"]}, {"slug": "matrix-multiplication", "title": "ضرب ماتریس", "icon": "../wp-content/uploads/2026/11/matrix-multiplication.svg", "categories": ["ریاضیات و نمودار ها"]}, {"slug": "milling-machine", "title": "ماشین فرز", "icon": "../wp-content/uploads/2026/11/milling-machine.svg", "categories": ["کارگاه و تولید"]}, {"slug": "mohrs-circle", "title": "دایره مور", "icon": "../wp-content/uploads/2026/11/mohrs-circle.svg", "categories": ["مقاومت مصالح"]}, {"slug": "moment-of-inertia", "title": "محاسبه ممان اینرسی", "icon": "../wp-content/uploads/2026/11/moment-of-inertia.svg", "categories": ["محاسبه‌گرهای مهندسی", "مقاومت مصالح"]}, {"slug": "morse-test", "title": "دستگاه آزمون مورس", "icon": "../wp-content/uploads/2026/11/morse-test.svg", "categories": ["آزمایشگاه‌های مجازی"]}, {"slug": "newtons-laws", "title": "قوانین نیوتُن", "icon": "../wp-content/uploads/2026/11/newtons-laws.svg", "categories": ["مکانیک و حرکت", "علوم پایه"]}, {"slug": "pascals-law", "title": "قانون پاسکال", "icon": "../wp-content/uploads/2026/11/pascals-law.svg", "categories": ["مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "phase-change", "title": "تغییر فاز", "icon": "../wp-content/uploads/2026/11/phase-change.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "pneumatic-circuit", "title": "مدار پنوماتیک", "icon": "../wp-content/uploads/2026/11/pneumatic-circuit.svg", "categories": ["آزمایشگاه‌های مجازی"]}, {"slug": "polymer-simulator", "title": "شبیه‌ساز پلیمر", "icon": "../wp-content/uploads/2026/12/polymer-simulator.svg", "categories": ["علوم پایه"]}, {"slug": "power-screw", "title": "طراحی پیچ انتقال قدرت", "icon": "../wp-content/uploads/2026/11/power-screw.svg", "categories": ["محاسبه‌گرهای مهندسی", "مقاومت مصالح"]}, {"slug": "pressure-gauge", "title": "گیج فشارسنج", "icon": "../wp-content/uploads/2026/11/pressure-gauge.png", "categories": ["ابزارآلات اندازه‌گیری"]}, {"slug": "pressure-vessel", "title": "تنش مخازن جدار نازک", "icon": "../wp-content/uploads/2026/11/pressure-vessel.svg", "categories": ["مقاومت مصالح"]}, {"slug": "projectile-motion", "title": "حرکت پرتابه‌ای", "icon": "../wp-content/uploads/2026/11/projectile-motion.svg", "categories": ["مکانیک و حرکت", "علوم پایه"]}, {"slug": "protractor", "title": "نقاله", "icon": "../wp-content/uploads/2026/11/protractor.png", "categories": ["ابزارآلات اندازه‌گیری"]}, {"slug": "psychrometric-chart", "title": "چرخه سایکرومتریک", "icon": "../wp-content/uploads/2026/11/psychrometric-chart.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "radial-engine", "title": "موتور رادیال", "icon": "../wp-content/uploads/2026/12/radial-engine.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "rankine-cycle", "title": "چرخه رانکین", "icon": "../wp-content/uploads/2026/11/rankine-cycle.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "refrigeration-cycle", "title": "چرخه تبرید", "icon": "../wp-content/uploads/2026/11/refrigeration-cycle.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "reynolds-number", "title": "عدد رینولدز", "icon": "../wp-content/uploads/2026/11/reynolds-number.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "rivet-joint-designer", "title": "طراحی اتصالات پرچی", "icon": "../wp-content/uploads/2026/11/rivet-joint-designer.svg", "categories": ["کارگاه و تولید", "مقاومت مصالح"]}, {"slug": "riveted-joints", "title": "انواع اتصالات پرچی", "icon": "../wp-content/uploads/2026/11/riveted-joints.svg", "categories": ["کارگاه و تولید", "مقاومت مصالح"]}, {"slug": "rotary-engine", "title": "موتور دورانی وانکل", "icon": "../wp-content/uploads/2026/12/rotary-engine.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "scotch-yoke", "title": "اسکاچ یوک", "icon": "../wp-content/uploads/2026/11/scotch-yoke.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "screw-gauge", "title": "میکرومتر", "icon": "../wp-content/uploads/2026/11/screw_gauge.svg", "categories": ["سه‌بعدی", "ابزارآلات اندازه‌گیری"]}, {"slug": "shaft-torsion", "title": "پیچش شفت", "icon": "../wp-content/uploads/2026/11/shaft-torsion.svg", "categories": ["مقاومت مصالح"]}, {"slug": "shm", "title": "حرکت هارمونیک ساده", "icon": "../wp-content/uploads/2026/11/shm.svg", "categories": ["مکانیک و حرکت", "علوم پایه"]}, {"slug": "simple-machines", "title": "ماشین‌های ساده", "icon": "../wp-content/uploads/2026/11/simple-machines.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "simple-pendulum", "title": "آونگ ساده", "icon": "../wp-content/uploads/2026/11/simple-pendulum.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "sine-bar", "title": "میله سینوسی", "icon": "../wp-content/uploads/2026/12/sine-bar.svg", "categories": ["ابزارآلات اندازه‌گیری"]}, {"slug": "slider-crank", "title": "لغزنده لنگ", "icon": "../wp-content/uploads/2026/11/slider-crank.svg", "categories": ["مکانیزم‌ها و ماشین‌ها"]}, {"slug": "specific-heat-capacity", "title": "محاسبه گرمای ویژه", "icon": "../wp-content/uploads/2026/11/specific-heat-capacity.svg", "categories": ["مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "spring-design", "title": "طراحی فنر", "icon": "../wp-content/uploads/2026/11/spring-design.svg", "categories": ["محاسبه‌گرهای مهندسی", "مقاومت مصالح"]}, {"slug": "steel-ruler", "title": "خط‌کش", "icon": "../wp-content/uploads/2026/11/ruler.png", "categories": ["ابزارآلات اندازه‌گیری"]}, {"slug": "stefan-boltzmann", "title": "استفان – بولتزمن", "icon": "../wp-content/uploads/2026/11/stefan-boltzmann.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "stress-concentration", "title": "تمرکز تنش", "icon": "../wp-content/uploads/2026/11/stress-concentration.svg", "categories": ["محاسبه‌گرهای مهندسی", "مقاومت مصالح"]}, {"slug": "stress-strain", "title": "نمودار تنش – کرنش", "icon": "../wp-content/uploads/2026/11/stress-strain.svg", "categories": ["آزمایشگاه‌های مجازی", "مقاومت مصالح"]}, {"slug": "tap-drill-chart", "title": "اندازه‌های مته قلاویزکاری", "icon": "../wp-content/uploads/2026/11/tap-drill-chart.svg", "categories": ["کارگاه و تولید"]}, {"slug": "thermal-conductivity", "title": "رسانایی گرمایی", "icon": "../wp-content/uploads/2026/11/thermal-conductivity.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "thermal-expansion", "title": "انبساط حرارتی", "icon": "../wp-content/uploads/2026/11/thermal-expansion.svg", "categories": ["محاسبه‌گرهای مهندسی", "مهندسی حرارت و سیالات", "علوم پایه"]}, {"slug": "thermocouple", "title": "ترموکوپل و اثر سیبِک", "icon": "../wp-content/uploads/2026/11/thermocouple.svg", "categories": ["محاسبه‌گرهای مهندسی", "مهندسی حرارت و سیالات"]}, {"slug": "thermodynamics", "title": "چرخه‌های ترمودینامیکی", "icon": "../wp-content/uploads/2026/11/thermodynamics.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "thread-nomenclature", "title": "نام‌گذاری رزوه ها", "icon": "../wp-content/uploads/2026/11/thread-nomenclature.svg", "categories": ["کارگاه و تولید"]}, {"slug": "tolerance-fits", "title": "انطباقات", "icon": "../wp-content/uploads/2026/11/tolerance-fits.svg", "categories": ["کارگاه و تولید", "محاسبه‌گرهای مهندسی"]}, {"slug": "torque-rotation", "title": "گشتاور و چرخش", "icon": "../wp-content/uploads/2026/11/torque-rotation.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "torsion-testing", "title": "آزمون پیچش", "icon": "../wp-content/uploads/2026/11/torsion-testing.svg", "categories": ["آزمایشگاه‌های مجازی", "مقاومت مصالح"]}, {"slug": "truss-analysis", "title": "تحلیل خرپا", "icon": "../wp-content/uploads/2026/11/truss-analysis.svg", "categories": ["مقاومت مصالح"]}, {"slug": "turbocharger", "title": "سیستم توربوشارژر", "icon": "../wp-content/uploads/2026/12/turbocharger.svg", "categories": ["اجزاء وسایل نقلیه", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "two-stroke-engine", "title": "موتور دو زمانه", "icon": "../wp-content/uploads/2026/11/two-stroke-engine.svg", "categories": ["اجزاء وسایل نقلیه", "مهندسی حرارت و سیالات", "مکانیزم‌ها و ماشین‌ها"]}, {"slug": "utm-testing", "title": "آزمون کشش تک‌محوره", "icon": "../wp-content/uploads/2026/11/utm-testing.svg", "categories": ["سه‌بعدی", "آزمایشگاه‌های مجازی"]}, {"slug": "vernier-caliper", "title": "کولیس ورنیه‌ای", "icon": "../wp-content/uploads/2026/11/Vernier_caliper.svg", "categories": ["سه‌بعدی", "ابزارآلات اندازه‌گیری"]}, {"slug": "vibrations", "title": "سیستم جرم فنر میراگر", "icon": "../wp-content/uploads/2026/11/vibrations.svg", "categories": ["مکانیک و حرکت"]}, {"slug": "viscosity-experiment", "title": "آزمون ویسکوزیته (گران‌روی)", "icon": "../wp-content/uploads/2026/11/viscosity-experiment.svg", "categories": ["مهندسی حرارت و سیالات"]}, {"slug": "weld-strength", "title": "محاسبه استحکام جوش", "icon": "../wp-content/uploads/2026/11/weld-strength.svg", "categories": ["کارگاه و تولید", "محاسبه‌گرهای مهندسی"]}, {"slug": "welding-symbols", "title": "علائم جوشکاری", "icon": "../wp-content/uploads/2026/11/welding-symbols.svg", "categories": ["کارگاه و تولید"]}, {"slug": "wind-tunnel", "title": "تونل باد", "icon": "../wp-content/uploads/2026/11/wind-tunnel.svg", "categories": ["مهندسی حرارت و سیالات"]}]};
     const state = { cat: 'همه', q: '' };
 
-    // Theme
-    const tk = 'st_clean_theme';
-    const saved = localStorage.getItem(tk);
-    if (saved) document.documentElement.setAttribute('data-theme', saved);
-    document.getElementById('theme-btn').addEventListener('click', () => {
-      const next = document.documentElement.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+    const tk = 'st_theme';
+    const themeBtn = document.getElementById('theme-btn');
+    function syncThemeBtn() {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      themeBtn.textContent = cur === 'dark' ? 'تم روشن' : 'تم تیره';
+    }
+    syncThemeBtn();
+    themeBtn.addEventListener('click', () => {
+      const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+      const next = cur === 'dark' ? 'light' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem(tk, next);
+      syncThemeBtn();
     });
-
-    // Detect Tauri Rust runtime
-    if (window.__TAURI__ || window.__TAURI_INTERNALS__) {
-      document.getElementById('rust-badge').style.display = 'inline-block';
-    }
 
     const catsEl = document.getElementById('cats');
     const gridEl = document.getElementById('grid');
@@ -283,9 +58,9 @@ header.top {
     function renderCats() {
       const allCats = ['همه', ...DATA.categories];
       catsEl.innerHTML = allCats.map(c =>
-        `<button type="button" class="cat-pill ${state.cat === c ? 'active' : ''}" data-cat="${c}">${c}</button>`
+        `<button type="button" class="hub-cat ${state.cat === c ? 'active' : ''}" data-cat="${c}">${c}</button>`
       ).join('');
-      catsEl.querySelectorAll('.cat-pill').forEach(btn => {
+      catsEl.querySelectorAll('.hub-cat').forEach(btn => {
         btn.addEventListener('click', () => {
           state.cat = btn.dataset.cat;
           renderCats();
@@ -305,15 +80,22 @@ header.top {
           || (s.categories || []).some(c => c.toLowerCase().includes(q));
       });
 
-      countEl.textContent = `نمایش ${filtered.length} از ${DATA.simulators.length} شبیه‌ساز`;
+      countEl.textContent = filtered.length === DATA.simulators.length
+        ? `${DATA.simulators.length} ابزار`
+        : `${filtered.length} از ${DATA.simulators.length} ابزار`;
       emptyEl.style.display = filtered.length ? 'none' : 'block';
 
       gridEl.innerHTML = filtered.map(s => {
         const ico = s.icon
-          ? `<img src="${s.icon}" alt="${s.title}" loading="lazy">`
-          : `<div class="fallback-ico">${s.title.slice(0, 1)}</div>`;
+          ? `<img src="${s.icon}" alt="" loading="lazy">`
+          : `<span class="hub-ico-fallback">${s.title.slice(0, 1)}</span>`;
         const tag = (s.categories || [])[0] || '';
-        return `<a class="card" href="./${s.slug}/index.html">${ico}<div class="name">${s.title}</div><div class="tags">${tag}</div></a>`;
+        return `<a class="hub-item" href="./${s.slug}/index.html">`
+          + `<div class="hub-ico">${ico}</div>`
+          + `<div class="hub-item-body">`
+          + `<div class="hub-item-name">${s.title}</div>`
+          + `<div class="hub-item-cat">${tag}</div>`
+          + `</div></a>`;
       }).join('');
     }
 
