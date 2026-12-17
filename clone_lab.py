@@ -1,9 +1,14 @@
 import os
 import re
+import sys
 import time
+import subprocess
 from urllib.parse import urljoin, urlparse
 import requests
 from bs4 import BeautifulSoup
+
+# Mode: "clone" | "inspect" | "optimize"
+RUN_MODE = "inspect"
 
 BASE_URL = "https://sakhtotoolid.ir/lab/"
 DOMAIN = "sakhtotoolid.ir"
@@ -149,7 +154,6 @@ def process_page(url, depth=0):
 
     soup = BeautifulSoup(r.text, "html.parser")
 
-    # Convert LiteSpeed lazy scripts so they run normally on static hosting
     for script in soup.find_all("script"):
         if script.get("type") == "litespeed/javascript":
             script["type"] = "text/javascript"
@@ -157,7 +161,6 @@ def process_page(url, depth=0):
             script["src"] = script["data-src"]
             del script["data-src"]
 
-    # Convert LiteSpeed lazy images/iframes
     for tag in soup.find_all(["img", "iframe", "source"]):
         for lazy_attr in ("data-src", "data-litespeed-src"):
             if tag.get(lazy_attr):
@@ -169,7 +172,6 @@ def process_page(url, depth=0):
             tag["srcset"] = tag["data-srcset"]
             del tag["data-srcset"]
 
-    # Download stylesheets, icons, preloads, scripts, images, media
     asset_tags = [
         ("link", "href", ["stylesheet", "icon", "shortcut icon", "apple-touch-icon"]),
         ("script", "src", None),
@@ -194,16 +196,13 @@ def process_page(url, depth=0):
                 if local_asset:
                     tag[attr] = make_relative(page_path, local_asset)
 
-    # Rewrite srcset attributes
     for tag in soup.find_all(["img", "source"], srcset=True):
         tag["srcset"] = rewrite_srcset(tag["srcset"], norm_url, page_path)
 
-    # Download inline style url(...) assets
     for style_tag in soup.find_all("style"):
         if style_tag.string:
             style_tag.string = process_css_urls(style_tag.string, norm_url, page_path)
 
-    # Recursively download same-domain iframes (critical if simulators are embedded via iframe)
     if depth < 2:
         for iframe in soup.find_all("iframe", src=True):
             full_iframe = urljoin(norm_url, iframe["src"])
@@ -212,7 +211,6 @@ def process_page(url, depth=0):
                 if iframe_path:
                     iframe["src"] = make_relative(page_path, iframe_path)
 
-    # Rewrite internal /lab/ and /exclusive/ links
     for a in soup.find_all("a", href=True):
         href = a["href"]
         full_href = urljoin(norm_url, href).split("#")[0].split("?")[0]
@@ -226,9 +224,8 @@ def process_page(url, depth=0):
     return page_path
 
 
-def main():
+def run_clone():
     os.makedirs(OUT_DIR, exist_ok=True)
-    # Prevent GitHub Pages Jekyll processing from ignoring static assets
     with open(os.path.join(OUT_DIR, ".nojekyll"), "w", encoding="utf-8") as f:
         f.write("")
 
@@ -259,7 +256,6 @@ def main():
         process_page(link)
         time.sleep(0.25)
 
-    # Create root redirect to ./lab/index.html for GitHub Pages
     root_index = os.path.join(OUT_DIR, "index.html")
     with open(root_index, "w", encoding="utf-8") as f:
         f.write(
@@ -276,6 +272,16 @@ def main():
     for fp in failed_pages:
         print(f"  - FAILED: {fp}", flush=True)
     print("=========================================", flush=True)
+
+
+def main():
+    mode = os.environ.get("RUN_MODE", RUN_MODE)
+    if mode == "inspect":
+        subprocess.run([sys.executable, "scripts/inspect_dom.py"], check=True)
+    elif mode == "optimize":
+        subprocess.run([sys.executable, "scripts/optimize_lab.py"], check=True)
+    else:
+        run_clone()
 
 
 if __name__ == "__main__":
