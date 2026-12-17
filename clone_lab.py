@@ -8,7 +8,7 @@ import requests
 from bs4 import BeautifulSoup
 
 # Mode: "clone" | "inspect" | "optimize"
-RUN_MODE = "inspect"
+RUN_MODE = "optimize"
 
 BASE_URL = "https://sakhtotoolid.ir/lab/"
 DOMAIN = "sakhtotoolid.ir"
