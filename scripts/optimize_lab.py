@@ -7,6 +7,7 @@ from bs4 import BeautifulSoup
 DOCS_DIR = "docs"
 LAB_DIR = os.path.join(DOCS_DIR, "lab")
 CATALOG_PATH = os.path.join(DOCS_DIR, "catalog.json")
+THEME_VERSION = "v3"
 
 CAT_CLASS_MAP = {
     "lab-category-3d": "سه‌بعدی",
@@ -41,6 +42,7 @@ INLINE_JS_BLOAT_PATTERNS = [
     "darklup",
     "st_clean_theme",
     "st-theme-toggle",
+    "localStorage.getItem('st_theme')",
 ]
 
 EXT_JS_BLOAT_MARKERS = [
@@ -87,12 +89,29 @@ CSS_WP_BLOAT_MARKERS = [
     "html{line-height:1.15;-webkit-text-size-adjust:100%}",
 ]
 
-# Replace hardcoded dark-blue AI hex values inside .shl-wrap CSS files with CSS vars
+# Replace hardcoded dark-blue/indigo hex values inside .shl-wrap CSS files with CSS vars
 SHL_HEX_TO_VAR = [
     (re.compile(r"#0d1117\b", re.IGNORECASE), "var(--bg)"),
+    (re.compile(r"#0b0d12\b", re.IGNORECASE), "var(--bg)"),
     (re.compile(r"#161b27\b", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"#141a2e\b", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"#1a1a2e\b", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"#1a2340\b", re.IGNORECASE), "var(--surface2)"),
     (re.compile(r"#1f2535\b", re.IGNORECASE), "var(--surface2)"),
     (re.compile(r"#2a3050\b", re.IGNORECASE), "var(--border)"),
+]
+
+# Replace hardcoded dark-navy / purple translucent rgb() tints with neutral theme tokens
+SHL_RGB_TO_VAR = [
+    (re.compile(r"rgba?\(\s*139[\s,]+157[\s,]+195\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--border)"),
+    (re.compile(r"rgba?\(\s*30[\s,]+38[\s,]+66\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"rgba?\(\s*20[\s,]+26[\s,]+46\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"rgba?\(\s*31[\s,]+37[\s,]+53\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"rgba?\(\s*22[\s,]+27[\s,]+39\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--surface)"),
+    (re.compile(r"rgba?\(\s*13[\s,]+17[\s,]+30\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--bg)"),
+    (re.compile(r"rgba?\(\s*13[\s,]+17[\s,]+23\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--bg)"),
+    (re.compile(r"rgba?\(\s*124[\s,]+77[\s,]+255\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--accent-lo)"),
+    (re.compile(r"rgba?\(\s*156[\s,]+39[\s,]+176\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--accent-lo)"),
 ]
 
 
@@ -191,23 +210,19 @@ def should_keep_external_css(href, full_path):
     content = read_text_safe(full_path)
     if not content.strip():
         return False
-    # Always keep genuine simulator or KaTeX CSS
     for keep in CSS_ALWAYS_KEEP_MARKERS:
         if keep in content:
             return True
-    # Drop all WordPress / Elementor / HMYT / theme reset CSS
     for bloat in CSS_WP_BLOAT_MARKERS:
         if bloat in content:
             return False
-    # Only keep unknown files if they look like simulator styles
     if any(tok in content for tok in ("#app", ".canvas-card", ".controls-bar", ".sim-layout")):
         return True
     return False
 
 
 def harmonize_shl_css_file(full_path, touched_set):
-    """Replace hardcoded dark-navy AI hexes in .shl-wrap stylesheets with theme variables
-    outside the :root/.shl-wrap variable declaration block, and remove gradient clip text."""
+    """Replace hardcoded navy/purple tints & AI gradients in .shl-wrap CSS files with theme vars."""
     abs_p = os.path.abspath(full_path)
     if abs_p in touched_set:
         return False
@@ -218,8 +233,6 @@ def harmonize_shl_css_file(full_path, touched_set):
         return False
 
     updated = content
-    # Protect variable definition lines (--bg:#0d1117 etc.) by only replacing values when
-    # NOT preceded by `--<name>:`
     for pattern, var_expr in SHL_HEX_TO_VAR:
         updated = re.sub(
             r"(?<!bg:)(?<!surface:)(?<!surface2:)(?<!border:)" + pattern.pattern,
@@ -228,9 +241,20 @@ def harmonize_shl_css_file(full_path, touched_set):
             flags=re.IGNORECASE,
         )
 
-    # Strip cheesy blue/purple/gold linear-gradient text/bars in .shl-wrap
+    for pattern, var_expr in SHL_RGB_TO_VAR:
+        updated = pattern.sub(var_expr, updated)
+
+    # Flatten panel gradients created from surface/bg vars (e.g. .learn-panels, .canvas-action-bar)
     updated = re.sub(
-        r"background\s*:\s*linear-gradient\([^)]*(?:#4f8ef7|#a78bfa|#f5c842|#d4922a|#f5cf6e|#0a66c2)[^)]*\)",
+        r"background\s*:\s*linear-gradient\(\s*180deg\s*,\s*var\(--(?:surface|surface2|bg)\)\s*,\s*var\(--(?:surface|surface2|bg)\)\s*\)",
+        "background:var(--surface)",
+        updated,
+        flags=re.IGNORECASE,
+    )
+
+    # Strip AI purple/pink/orange/teal button & heading gradients
+    updated = re.sub(
+        r"background\s*:\s*linear-gradient\([^;{}]*(?:#4f8ef7|#a78bfa|#f5c842|#d4922a|#f5cf6e|#0a66c2|#7c4dff|#9575ff|#b388ff|#ba68c8|#9c27b0|#ce93d8|#00a896|#00695c|#ef6c00|#e91e63|#e65100|#00bfa5)[^;{}]*\)",
         "background:var(--accent)",
         updated,
         flags=re.IGNORECASE,
@@ -309,8 +333,6 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
         for el in sim_root.select(junk_sel):
             el.decompose()
 
-    # Keep ONLY genuine simulator & KaTeX CSS links
-    orig_css_count = 0
     kept_css_links = []
     seen_css = set()
     for link in soup.find_all("link"):
@@ -318,10 +340,7 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
         if "stylesheet" not in rels:
             continue
         href = link.get("href", "")
-        if not href:
-            continue
-        orig_css_count += 1
-        if href in seen_css:
+        if not href or href in seen_css:
             continue
         full = normalize_rel(page_dir, href)
         if should_keep_external_css(href, full):
@@ -337,11 +356,8 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
         if is_useful_inline_style(txt, st.get("id")):
             kept_inline_styles.append(txt)
 
-    # Filter scripts
-    orig_scripts_count = len(soup.find_all("script"))
     candidate_ext_scripts = []
     candidate_inline_scripts = []
-
     for sc in soup.find_all("script"):
         if sim_root in sc.parents:
             continue
@@ -382,9 +398,8 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
     )
     inline_script_tags = "\n".join(str(sc) for sc in candidate_inline_scripts)
 
-    # Note: swiss-minimal.css is loaded LAST so it cleanly unifies variables, strips gradients & styles chrome
     clean_html = f"""<!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v2">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-{THEME_VERSION}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -393,7 +408,7 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
   <script>(function(){{var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}})();</script>
 {css_tags}
 {inline_style_tags}
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v={THEME_VERSION}">
 </head>
 <body>
   <nav class="st-bar">
@@ -433,17 +448,13 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
     with open(page_path, "w", encoding="utf-8") as f:
         f.write(clean_html)
 
-    new_size = len(clean_html.encode("utf-8"))
     return {
         "slug": slug,
         "title": title,
         "extra_cats": extra_cats,
         "orig_size": orig_size,
-        "new_size": new_size,
-        "orig_css": orig_css_count,
+        "new_size": len(clean_html.encode("utf-8")),
         "new_css": len(kept_css_links),
-        "orig_scripts": orig_scripts_count,
-        "new_scripts": len(kept_ext_scripts) + len(candidate_inline_scripts),
     }
 
 
@@ -454,14 +465,14 @@ def build_swiss_hub(simulators, categories_order):
     )
 
     hub_html = f"""<!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v2">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-{THEME_VERSION}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../wp-content/uploads/2026/10/new_favicon-150x150.png">
   <script>(function(){{var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}})();</script>
-  <link rel="stylesheet" href="../assets/swiss-minimal.css">
+  <link rel="stylesheet" href="../assets/swiss-minimal.css?v={THEME_VERSION}">
 </head>
 <body>
   <div class="hub-wrap">
@@ -572,62 +583,17 @@ def build_swiss_hub(simulators, categories_order):
         f.write(hub_html)
 
 
-def prune_unused_bloat_assets():
-    referenced = set()
-    for root, _, files in os.walk(DOCS_DIR):
-        for fn in files:
-            if not fn.endswith((".html", ".css")):
-                continue
-            fpath = os.path.join(root, fn)
-            txt = read_text_safe(fpath)
-            for m in re.findall(r"""(?:href|src)=["']([^"']+)["']""", txt):
-                p = normalize_rel(root, m)
-                if p:
-                    referenced.add(os.path.abspath(p))
-            for m in re.findall(r"""url\(\s*['"]?([^)'"]+)['"]?\s*\)""", txt):
-                p = normalize_rel(root, m)
-                if p:
-                    referenced.add(os.path.abspath(p))
-
-    removed_count = 0
-    removed_bytes = 0
-    prune_roots = [
-        os.path.join(DOCS_DIR, "wp-content", "litespeed"),
-        os.path.join(DOCS_DIR, "wp-includes"),
-        os.path.join(DOCS_DIR, "wp-content", "plugins"),
-    ]
-    for pr in prune_roots:
-        if not os.path.exists(pr):
-            continue
-        for root, _, files in os.walk(pr):
-            for fn in files:
-                fpath = os.path.abspath(os.path.join(root, fn))
-                if fpath not in referenced:
-                    try:
-                        removed_bytes += os.path.getsize(fpath)
-                        os.remove(fpath)
-                        removed_count += 1
-                    except Exception:
-                        pass
-    return removed_count, removed_bytes
-
-
 def main():
     catalog_map, cat_order = load_existing_catalog()
     slugs = sorted(
         d for d in os.listdir(LAB_DIR)
         if os.path.isdir(os.path.join(LAB_DIR, d)) and os.path.exists(os.path.join(LAB_DIR, d, "index.html"))
     )
-    print(f"[*] Applying Swiss Minimal theme & stripping WP CSS across {len(slugs)} simulators...", flush=True)
+    print(f"[*] Harmonizing Learning Panels & Swiss Minimal v3 across {len(slugs)} simulators...", flush=True)
 
-    total_orig = 0
-    total_new = 0
-    total_orig_css = 0
-    total_new_css = 0
-    zero_css_pages = []
-    errors = []
     touched_css = set()
     final_simulators = []
+    errors = []
 
     for slug in slugs:
         entry = catalog_map.get(slug, {"slug": slug, "title": "", "icon": "", "categories": []})
@@ -637,13 +603,6 @@ def main():
         if res.get("error"):
             errors.append((slug, res["error"]))
             continue
-
-        total_orig += res["orig_size"]
-        total_new += res["new_size"]
-        total_orig_css += res["orig_css"]
-        total_new_css += res["new_css"]
-        if res["new_css"] == 0:
-            zero_css_pages.append(slug)
 
         title = res.get("title") or entry.get("title") or slug
         cats = list(entry.get("categories") or [])
@@ -667,22 +626,13 @@ def main():
     with open(CATALOG_PATH, "w", encoding="utf-8") as f:
         json.dump({"categories": cat_order, "simulators": final_simulators}, f, ensure_ascii=False, indent=2)
 
-    print("[*] Building Swiss Minimal hub at docs/lab/index.html...", flush=True)
     build_swiss_hub(final_simulators, cat_order)
 
-    removed_files, removed_bytes = prune_unused_bloat_assets()
-
-    pct = ((total_orig - total_new) / total_orig * 100.0) if total_orig else 0.0
-    print("\n================ SWISS MINIMAL SUMMARY ================", flush=True)
+    print("\n================ SWISS MINIMAL V3 SUMMARY ================", flush=True)
     print(f"Simulators updated:   {len(final_simulators)} / {len(slugs)}", flush=True)
-    print(f"HTML size:            {total_orig/1024/1024:.2f} MB -> {total_new/1024/1024:.2f} MB (-{pct:.1f}%)", flush=True)
-    if len(final_simulators):
-        print(f"Avg CSS links / page: {total_orig_css/len(final_simulators):.1f} -> {total_new_css/len(final_simulators):.1f}", flush=True)
     print(f"Harmonized CSS files: {len(touched_css)}", flush=True)
-    print(f"Pages with 0 CSS:     {len(zero_css_pages)} {zero_css_pages[:10]}", flush=True)
-    print(f"Pruned WP CSS/JS:     {removed_files} files ({removed_bytes/1024/1024:.2f} MB)", flush=True)
     print(f"Errors:               {len(errors)}", flush=True)
-    print("=======================================================", flush=True)
+    print("==========================================================", flush=True)
 
     r = subprocess.run(
         ["cargo", "test", "--manifest-path", "crates/sim-core/Cargo.toml"],
