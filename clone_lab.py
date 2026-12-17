@@ -2,7 +2,7 @@ import os
 import sys
 import subprocess
 
-mode = os.environ.get("RUN_MODE", "optimize")
+mode = os.environ.get("RUN_MODE", "inspect")
 if mode == "inspect":
     subprocess.run([sys.executable, "scripts/inspect_dom.py"], check=True)
 elif mode == "optimize":
