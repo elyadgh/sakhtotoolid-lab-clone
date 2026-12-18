@@ -1,4 +1,4 @@
-/* Swiss Minimal Industrial Theme — Unified for Hub & 122 Simulators (v3) */
+/* Swiss Minimal Industrial Theme — Unified for Hub & 122+ Simulators (v4) */
 
 @font-face {
   font-family: 'Vazirmatn';
@@ -569,7 +569,8 @@ html[data-theme="light"] .shl-wrap canvas {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
+  flex-wrap: wrap;
   padding-bottom: 18px;
   margin-bottom: 18px;
   border-bottom: 1px solid var(--border);
@@ -594,6 +595,61 @@ html[data-theme="light"] .shl-wrap canvas {
   font-size: 12.5px;
   color: var(--text-dim);
   font-variant-numeric: tabular-nums;
+}
+
+.hub-actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.hub-tool-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 30px;
+  padding: 0 11px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 600;
+  color: #ffffff;
+  background: var(--accent);
+  border: 1px solid var(--accent);
+  border-radius: var(--radius);
+  text-decoration: none;
+  white-space: nowrap;
+  transition: background-color 0.12s ease, border-color 0.12s ease;
+}
+
+.hub-tool-btn:hover {
+  background: var(--accent-hover);
+  border-color: var(--accent-hover);
+}
+
+.hub-offline-btn {
+  cursor: pointer;
+  height: 30px;
+  padding: 0 10px;
+  font-family: var(--font);
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  white-space: nowrap;
+  transition: border-color 0.12s ease, background-color 0.12s ease, color 0.12s ease;
+}
+
+.hub-offline-btn:hover {
+  background: var(--surface2);
+  border-color: var(--border-strong);
+}
+
+.hub-offline-btn[data-state="ready"] {
+  border-color: var(--green);
+  color: var(--green);
 }
 
 .hub-controls {
@@ -758,6 +814,207 @@ html[data-theme="light"] .shl-wrap canvas {
   font-size: 13.5px;
   border: 1px solid var(--border);
   border-radius: var(--radius);
+}
+
+/* ============================================================
+   Workshop Calculator (Rust sim-core + Offline Web)
+   ============================================================ */
+.wc-wrap {
+  max-width: 960px;
+  margin: 0 auto;
+  padding: 20px 16px 56px;
+}
+
+.wc-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+
+.wc-head h2 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 700;
+}
+
+.wc-engine-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 11.5px;
+  font-family: var(--mono);
+  padding: 3px 9px;
+  border-radius: var(--radius);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--text-dim);
+}
+
+.wc-engine-badge[data-mode="rust"] {
+  border-color: var(--green);
+  color: var(--green);
+}
+
+.wc-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 18px;
+}
+
+.wc-tab {
+  cursor: pointer;
+  height: 34px;
+  padding: 0 14px;
+  font-family: var(--font);
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--text-dim);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  transition: all 0.12s ease;
+}
+
+.wc-tab:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.wc-tab.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #ffffff;
+}
+
+.wc-panel {
+  display: none;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 18px;
+}
+
+.wc-panel.active {
+  display: block;
+}
+
+.wc-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(210px, 1fr));
+  gap: 12px;
+  margin-bottom: 16px;
+}
+
+.wc-field {
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.wc-field label {
+  font-size: 12.5px;
+  color: var(--text-dim);
+  font-weight: 500;
+}
+
+.wc-field input,
+.wc-field select {
+  height: 38px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 13.5px;
+  background: var(--bg);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  outline: none;
+  direction: ltr;
+  text-align: left;
+}
+
+.wc-field input:focus,
+.wc-field select:focus {
+  border-color: var(--accent);
+}
+
+.wc-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 16px;
+}
+
+.wc-preset {
+  cursor: pointer;
+  height: 28px;
+  padding: 0 10px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+}
+
+.wc-preset:hover {
+  color: var(--text);
+  border-color: var(--border-strong);
+}
+
+.wc-results {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid var(--border);
+}
+
+.wc-res-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 12px 14px;
+}
+
+.wc-res-label {
+  font-size: 12px;
+  color: var(--text-dim);
+  margin-bottom: 4px;
+}
+
+.wc-res-val {
+  font-family: var(--mono);
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  direction: ltr;
+  text-align: right;
+}
+
+.wc-res-unit {
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--text-dim);
+  margin-left: 4px;
+}
+
+.wc-err {
+  margin-top: 10px;
+  font-size: 12.5px;
+  color: var(--red);
+  min-height: 20px;
+}
+
+.wc-note {
+  margin-top: 14px;
+  font-size: 12px;
+  color: var(--text-dim);
+  border-right: 2px solid var(--border-strong);
+  padding-right: 10px;
 }
 
 @media (max-width: 600px) {

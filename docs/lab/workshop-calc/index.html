@@ -1,0 +1,443 @@
+<!doctype html>
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4" data-custom-tool="true">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
+  <title>ماشین‌حساب کارگاهی سریع (Rust Engine) — آزمایشگاه ساخت و تولید</title>
+  <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
+  <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
+</head>
+<body>
+  <nav class="st-bar">
+    <div class="st-bar-right">
+      <a class="st-back" href="../index.html">← فهرست ابزارها</a>
+      <span class="st-sep" aria-hidden="true"></span>
+      <h1 class="st-bar-title">ماشین‌حساب کارگاهی سریع</h1>
+    </div>
+    <button type="button" class="st-theme-btn" id="st-theme-toggle">تم روشن</button>
+  </nav>
+
+  <main class="wc-wrap">
+    <div class="wc-head">
+      <h2>محاسبه‌گر سریع ساخت و تولید</h2>
+      <span class="wc-engine-badge" id="engine-badge" data-mode="web">حالت وب آفلاین</span>
+    </div>
+
+    <div class="wc-tabs" role="tablist">
+      <button type="button" class="wc-tab active" data-tab="machining">ماشین‌کاری (تراش / فرز)</button>
+      <button type="button" class="wc-tab" data-tab="bend">خم‌کاری ورق (Sheet Metal)</button>
+      <button type="button" class="wc-tab" data-tab="bearing">عمر یاتاقان (ISO 281)</button>
+      <button type="button" class="wc-tab" data-tab="tap">مته قلاویز متریک</button>
+    </div>
+
+    <!-- 1. Machining -->
+    <section class="wc-panel active" id="tab-machining">
+      <div class="wc-grid">
+        <div class="wc-field">
+          <label for="m-op">نوع عملیات</label>
+          <select id="m-op">
+            <option value="turning">تراشکاری (Turning)</option>
+            <option value="milling">فرزکاری (Milling)</option>
+          </select>
+        </div>
+        <div class="wc-field">
+          <label for="m-d">قطر قطعه یا ابزار D (mm)</label>
+          <input id="m-d" type="number" step="0.5" min="0.1" value="50">
+        </div>
+        <div class="wc-field">
+          <label for="m-vc">سرعت برشی Vc (m/min)</label>
+          <input id="m-vc" type="number" step="5" min="1" value="150">
+        </div>
+        <div class="wc-field">
+          <label for="m-f">پیشروی هر دور/دندانه f (mm)</label>
+          <input id="m-f" type="number" step="0.02" min="0.005" value="0.20">
+        </div>
+        <div class="wc-field">
+          <label for="m-z">تعداد دندانه / لبه‌ها (z)</label>
+          <input id="m-z" type="number" step="1" min="1" value="1">
+        </div>
+        <div class="wc-field">
+          <label for="m-ap">عمق برش ap (mm)</label>
+          <input id="m-ap" type="number" step="0.2" min="0.05" value="2.0">
+        </div>
+        <div class="wc-field" id="m-ae-wrap" style="display:none">
+          <label for="m-ae">عرض برش ae (mm)</label>
+          <input id="m-ae" type="number" step="0.5" min="0.1" value="10">
+        </div>
+      </div>
+      <div class="wc-results">
+        <div class="wc-res-card">
+          <div class="wc-res-label">سرعت دورانی اسپیندل (n)</div>
+          <div class="wc-res-val"><span id="m-rpm">—</span><span class="wc-res-unit">RPM</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">پیشروی میز (Vf)</div>
+          <div class="wc-res-val"><span id="m-vf">—</span><span class="wc-res-unit">mm/min</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">نرخ براده‌برداری (MRR)</div>
+          <div class="wc-res-val"><span id="m-mrr">—</span><span class="wc-res-unit">cm³/min</span></div>
+        </div>
+      </div>
+      <div class="wc-err" id="m-err"></div>
+      <div class="wc-note">فرمول‌ها: n = 1000·Vc / (π·D) — در اپلیکیشن دسکتاپ این محاسبات مستقیماً روی هسته Rust (crates/sim-core) اجرا می‌شوند.</div>
+    </section>
+
+    <!-- 2. Sheet Metal Bend -->
+    <section class="wc-panel" id="tab-bend">
+      <div class="wc-grid">
+        <div class="wc-field">
+          <label for="b-r">شعاع خم داخلی R (mm)</label>
+          <input id="b-r" type="number" step="0.2" min="0" value="2.0">
+        </div>
+        <div class="wc-field">
+          <label for="b-t">ضخامت ورق T (mm)</label>
+          <input id="b-t" type="number" step="0.2" min="0.1" value="2.0">
+        </div>
+        <div class="wc-field">
+          <label for="b-a">زاویه خم A (درجه)</label>
+          <input id="b-a" type="number" step="1" min="1" max="179" value="90">
+        </div>
+        <div class="wc-field">
+          <label for="b-k">ضریب K-Factor</label>
+          <input id="b-k" type="number" step="0.01" min="0.2" max="0.5" value="0.40">
+        </div>
+        <div class="wc-field">
+          <label for="b-l1">طول لبه بیرونی ۱ (mm)</label>
+          <input id="b-l1" type="number" step="1" min="0" value="50">
+        </div>
+        <div class="wc-field">
+          <label for="b-l2">طول لبه بیرونی ۲ (mm)</label>
+          <input id="b-l2" type="number" step="1" min="0" value="50">
+        </div>
+      </div>
+      <div class="wc-results">
+        <div class="wc-res-card">
+          <div class="wc-res-label">مجاز خم (Bend Allowance)</div>
+          <div class="wc-res-val"><span id="b-ba">—</span><span class="wc-res-unit">mm</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">عقب‌نشینی بیرونی (OSSB)</div>
+          <div class="wc-res-val"><span id="b-ossb">—</span><span class="wc-res-unit">mm</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">کسر خم (Bend Deduction)</div>
+          <div class="wc-res-val"><span id="b-bd">—</span><span class="wc-res-unit">mm</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">طول گسترده ورق (Flat Length)</div>
+          <div class="wc-res-val"><span id="b-flat">—</span><span class="wc-res-unit">mm</span></div>
+        </div>
+      </div>
+      <div class="wc-err" id="b-err"></div>
+      <div class="wc-note">طول گسترده برای لبه‌های اندازه‌گذاری‌شده از بیرون: L_flat = L₁ + L₂ − BD</div>
+    </section>
+
+    <!-- 3. Bearing Life -->
+    <section class="wc-panel" id="tab-bearing">
+      <div class="wc-grid">
+        <div class="wc-field">
+          <label for="br-type">نوع یاتاقان</label>
+          <select id="br-type">
+            <option value="ball">بلبرینگ ساچمه‌ای (p = 3)</option>
+            <option value="roller">رولبرینگ غلتکی (p = 10/3)</option>
+          </select>
+        </div>
+        <div class="wc-field">
+          <label for="br-c">ظرفیت بار دینامیکی C (kN)</label>
+          <input id="br-c" type="number" step="1" min="0.1" value="30">
+        </div>
+        <div class="wc-field">
+          <label for="br-p">بار معادل دینامیکی P (kN)</label>
+          <input id="br-p" type="number" step="0.5" min="0.1" value="3">
+        </div>
+        <div class="wc-field">
+          <label for="br-rpm">سرعت دوران (RPM)</label>
+          <input id="br-rpm" type="number" step="50" min="1" value="1500">
+        </div>
+      </div>
+      <div class="wc-results">
+        <div class="wc-res-card">
+          <div class="wc-res-label">عمر نامی L₁₀</div>
+          <div class="wc-res-val"><span id="br-l10">—</span><span class="wc-res-unit">M rev</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">عمر ساعتی L₁₀ₕ</div>
+          <div class="wc-res-val"><span id="br-l10h">—</span><span class="wc-res-unit">hrs</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">کارکرد معادل (۸ ساعت/روز)</div>
+          <div class="wc-res-val"><span id="br-yrs">—</span><span class="wc-res-unit">yrs</span></div>
+        </div>
+      </div>
+      <div class="wc-err" id="br-err"></div>
+      <div class="wc-note">محاسبه بر اساس استاندارد ISO 281 با قابلیت اطمینان ۹۰٪: L₁₀ = (C / P)ᵖ</div>
+    </section>
+
+    <!-- 4. Metric Tap Drill -->
+    <section class="wc-panel" id="tab-tap">
+      <div class="wc-presets" id="tap-presets">
+        <button type="button" class="wc-preset" data-d="3" data-p="0.5">M3×0.5</button>
+        <button type="button" class="wc-preset" data-d="4" data-p="0.7">M4×0.7</button>
+        <button type="button" class="wc-preset" data-d="5" data-p="0.8">M5×0.8</button>
+        <button type="button" class="wc-preset" data-d="6" data-p="1.0">M6×1.0</button>
+        <button type="button" class="wc-preset" data-d="8" data-p="1.25">M8×1.25</button>
+        <button type="button" class="wc-preset" data-d="10" data-p="1.5">M10×1.5</button>
+        <button type="button" class="wc-preset" data-d="12" data-p="1.75">M12×1.75</button>
+        <button type="button" class="wc-preset" data-d="16" data-p="2.0">M16×2.0</button>
+        <button type="button" class="wc-preset" data-d="20" data-p="2.5">M20×2.5</button>
+        <button type="button" class="wc-preset" data-d="24" data-p="3.0">M24×3.0</button>
+      </div>
+      <div class="wc-grid">
+        <div class="wc-field">
+          <label for="t-d">قطر نامی رزوه متریک M (mm)</label>
+          <input id="t-d" type="number" step="0.5" min="1" value="10">
+        </div>
+        <div class="wc-field">
+          <label for="t-p">گام رزوه Pitch (mm)</label>
+          <input id="t-p" type="number" step="0.05" min="0.2" value="1.5">
+        </div>
+      </div>
+      <div class="wc-results">
+        <div class="wc-res-card">
+          <div class="wc-res-label">قطر مته پیشنهادی (ISO)</div>
+          <div class="wc-res-val"><span id="t-drill">—</span><span class="wc-res-unit">mm</span></div>
+        </div>
+        <div class="wc-res-card">
+          <div class="wc-res-label">نام‌گذاری رزوه</div>
+          <div class="wc-res-val"><span id="t-name">M10×1.5</span></div>
+        </div>
+      </div>
+      <div class="wc-err" id="t-err"></div>
+      <div class="wc-note">استاندارد رزوه متریک ISO (درگیری ~۷۵٪): D_drill = D_nominal − Pitch</div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      var tk = 'st_theme';
+      var themeBtn = document.getElementById('st-theme-toggle');
+      function syncTheme() {
+        var cur = document.documentElement.getAttribute('data-theme') || 'dark';
+        if (themeBtn) themeBtn.textContent = cur === 'dark' ? 'تم روشن' : 'تم تیره';
+      }
+      syncTheme();
+      if (themeBtn) {
+        themeBtn.addEventListener('click', function () {
+          var next = (document.documentElement.getAttribute('data-theme') || 'dark') === 'dark' ? 'light' : 'dark';
+          document.documentElement.setAttribute('data-theme', next);
+          localStorage.setItem(tk, next);
+          syncTheme();
+        });
+      }
+
+      // Detect Tauri v2 invoke API (backed by crates/sim-core Rust engine)
+      function getTauriInvoke() {
+        if (window.__TAURI__ && window.__TAURI__.core && typeof window.__TAURI__.core.invoke === 'function') {
+          return window.__TAURI__.core.invoke;
+        }
+        if (window.__TAURI_INTERNALS__ && typeof window.__TAURI_INTERNALS__.invoke === 'function') {
+          return window.__TAURI_INTERNALS__.invoke;
+        }
+        return null;
+      }
+
+      var tauriInvoke = getTauriInvoke();
+      var badge = document.getElementById('engine-badge');
+      if (tauriInvoke && badge) {
+        tauriInvoke('get_app_info').then(function (info) {
+          badge.dataset.mode = 'rust';
+          badge.textContent = 'Engine: ' + (info.engine || 'Rust + Tauri v2 (sim-core)');
+        }).catch(function () {
+          badge.dataset.mode = 'rust';
+          badge.textContent = 'Engine: Rust + Tauri v2 (sim-core)';
+        });
+      }
+
+      // Tabs
+      document.querySelectorAll('.wc-tab').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.querySelectorAll('.wc-tab').forEach(function (b) { b.classList.remove('active'); });
+          document.querySelectorAll('.wc-panel').forEach(function (p) { p.classList.remove('active'); });
+          btn.classList.add('active');
+          var panel = document.getElementById('tab-' + btn.dataset.tab);
+          if (panel) panel.classList.add('active');
+        });
+      });
+
+      function fmt(n, d) {
+        if (!isFinite(n)) return '—';
+        return Number(n).toLocaleString('en-US', { maximumFractionDigits: d, minimumFractionDigits: d > 0 ? Math.min(d, 2) : 0 });
+      }
+
+      // 1. Machining
+      var mOp = document.getElementById('m-op');
+      var mAeWrap = document.getElementById('m-ae-wrap');
+      var mZ = document.getElementById('m-z');
+      mOp.addEventListener('change', function () {
+        var isMill = mOp.value === 'milling';
+        mAeWrap.style.display = isMill ? '' : 'none';
+        if (!isMill) mZ.value = '1';
+        else if (Number(mZ.value) <= 1) mZ.value = '4';
+        calcMachining();
+      });
+
+      async function calcMachining() {
+        var err = document.getElementById('m-err');
+        err.textContent = '';
+        var input = {
+          diameter_mm: parseFloat(document.getElementById('m-d').value),
+          cutting_speed_m_min: parseFloat(document.getElementById('m-vc').value),
+          feed_per_unit_mm: parseFloat(document.getElementById('m-f').value),
+          flutes: parseInt(document.getElementById('m-z').value, 10),
+          depth_of_cut_mm: parseFloat(document.getElementById('m-ap').value),
+          width_of_cut_mm: mOp.value === 'milling' ? parseFloat(document.getElementById('m-ae').value) : null
+        };
+        try {
+          var res;
+          if (tauriInvoke) {
+            res = await tauriInvoke('rust_calc_machining', { input: input });
+          } else {
+            if (!(input.diameter_mm > 0 && input.cutting_speed_m_min > 0 && input.flutes > 0)) {
+              throw new Error('مقادیر قطر، سرعت برشی و تعداد لبه باید مثبت باشند.');
+            }
+            var rpm = (1000 * input.cutting_speed_m_min) / (Math.PI * input.diameter_mm);
+            var vf = rpm * input.feed_per_unit_mm * input.flutes;
+            var mrr = (input.width_of_cut_mm && input.width_of_cut_mm > 0)
+              ? (input.depth_of_cut_mm * input.width_of_cut_mm * vf) / 1000
+              : input.cutting_speed_m_min * input.feed_per_unit_mm * input.depth_of_cut_mm;
+            res = { spindle_rpm: rpm, table_feed_mm_min: vf, mrr_cm3_min: mrr };
+          }
+          document.getElementById('m-rpm').textContent = fmt(res.spindle_rpm, 0);
+          document.getElementById('m-vf').textContent = fmt(res.table_feed_mm_min, 1);
+          document.getElementById('m-mrr').textContent = fmt(res.mrr_cm3_min, 2);
+        } catch (e) {
+          err.textContent = String(e.message || e);
+        }
+      }
+      ['m-d', 'm-vc', 'm-f', 'm-z', 'm-ap', 'm-ae'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', calcMachining);
+      });
+
+      // 2. Sheet Metal Bend
+      async function calcBend() {
+        var err = document.getElementById('b-err');
+        err.textContent = '';
+        var input = {
+          inside_radius_mm: parseFloat(document.getElementById('b-r').value),
+          thickness_mm: parseFloat(document.getElementById('b-t').value),
+          angle_deg: parseFloat(document.getElementById('b-a').value),
+          k_factor: parseFloat(document.getElementById('b-k').value)
+        };
+        var l1 = parseFloat(document.getElementById('b-l1').value) || 0;
+        var l2 = parseFloat(document.getElementById('b-l2').value) || 0;
+        try {
+          var res;
+          if (tauriInvoke) {
+            res = await tauriInvoke('rust_calc_bend', { input: input });
+          } else {
+            if (!(input.thickness_mm > 0 && input.angle_deg > 0 && input.angle_deg < 180)) {
+              throw new Error('ضخامت باید مثبت و زاویه خم بین ۱ تا ۱۷۹ درجه باشد.');
+            }
+            var rad = input.angle_deg * Math.PI / 180;
+            var ba = rad * (input.inside_radius_mm + input.k_factor * input.thickness_mm);
+            var ossb = Math.tan(rad / 2) * (input.inside_radius_mm + input.thickness_mm);
+            var bd = 2 * ossb - ba;
+            res = { bend_allowance_mm: ba, outside_setback_mm: ossb, bend_deduction_mm: bd };
+          }
+          document.getElementById('b-ba').textContent = fmt(res.bend_allowance_mm, 3);
+          document.getElementById('b-ossb').textContent = fmt(res.outside_setback_mm, 3);
+          document.getElementById('b-bd').textContent = fmt(res.bend_deduction_mm, 3);
+          document.getElementById('b-flat').textContent = fmt(l1 + l2 - res.bend_deduction_mm, 2);
+        } catch (e) {
+          err.textContent = String(e.message || e);
+        }
+      }
+      ['b-r', 'b-t', 'b-a', 'b-k', 'b-l1', 'b-l2'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', calcBend);
+      });
+
+      // 3. Bearing Life
+      async function calcBearing() {
+        var err = document.getElementById('br-err');
+        err.textContent = '';
+        var input = {
+          dynamic_load_c_kn: parseFloat(document.getElementById('br-c').value),
+          equivalent_load_p_kn: parseFloat(document.getElementById('br-p').value),
+          rpm: parseFloat(document.getElementById('br-rpm').value),
+          is_ball_bearing: document.getElementById('br-type').value === 'ball'
+        };
+        try {
+          var res;
+          if (tauriInvoke) {
+            res = await tauriInvoke('rust_calc_bearing', { input: input });
+          } else {
+            if (!(input.dynamic_load_c_kn > 0 && input.equivalent_load_p_kn > 0 && input.rpm > 0)) {
+              throw new Error('مقادیر بار و سرعت دوران باید مثبت باشند.');
+            }
+            var p = input.is_ball_bearing ? 3.0 : (10.0 / 3.0);
+            var l10 = Math.pow(input.dynamic_load_c_kn / input.equivalent_load_p_kn, p);
+            var l10h = (1000000 / (60 * input.rpm)) * l10;
+            res = { l10_millions_rev: l10, l10h_hours: l10h };
+          }
+          document.getElementById('br-l10').textContent = fmt(res.l10_millions_rev, 2);
+          document.getElementById('br-l10h').textContent = fmt(res.l10h_hours, 0);
+          document.getElementById('br-yrs').textContent = fmt(res.l10h_hours / (8 * 365), 2);
+        } catch (e) {
+          err.textContent = String(e.message || e);
+        }
+      }
+      ['br-type', 'br-c', 'br-p', 'br-rpm'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', calcBearing);
+        document.getElementById(id).addEventListener('change', calcBearing);
+      });
+
+      // 4. Metric Tap Drill
+      async function calcTap() {
+        var err = document.getElementById('t-err');
+        err.textContent = '';
+        var d = parseFloat(document.getElementById('t-d').value);
+        var p = parseFloat(document.getElementById('t-p').value);
+        try {
+          var drill;
+          if (tauriInvoke) {
+            drill = await tauriInvoke('rust_calc_tap_drill', { nominalDiameterMm: d, pitchMm: p });
+          } else {
+            if (!(d > p && p > 0)) {
+              throw new Error('قطر نامی باید بزرگ‌تر از گام و گام مثبت باشد.');
+            }
+            drill = d - p;
+          }
+          document.getElementById('t-drill').textContent = fmt(drill, 2);
+          document.getElementById('t-name').textContent = 'M' + d + '×' + p;
+        } catch (e) {
+          err.textContent = String(e.message || e);
+        }
+      }
+      ['t-d', 't-p'].forEach(function (id) {
+        document.getElementById(id).addEventListener('input', calcTap);
+      });
+      document.querySelectorAll('#tap-presets .wc-preset').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          document.getElementById('t-d').value = btn.dataset.d;
+          document.getElementById('t-p').value = btn.dataset.p;
+          calcTap();
+        });
+      });
+
+      calcMachining();
+      calcBend();
+      calcBearing();
+      calcTap();
+
+      // Register PWA Service Worker on web (skip inside Tauri)
+      if (!tauriInvoke && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('../../sw.js').catch(function () {});
+      }
+    })();
+  </script>
+</body>
+</html>

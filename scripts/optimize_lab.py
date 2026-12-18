@@ -4,10 +4,16 @@ import re
 import subprocess
 from bs4 import BeautifulSoup
 
+try:
+    from PIL import Image
+except ImportError:
+    Image = None
+
 DOCS_DIR = "docs"
 LAB_DIR = os.path.join(DOCS_DIR, "lab")
+ASSETS_DIR = os.path.join(DOCS_DIR, "assets")
 CATALOG_PATH = os.path.join(DOCS_DIR, "catalog.json")
-THEME_VERSION = "v3"
+THEME_VERSION = "v4"
 
 CAT_CLASS_MAP = {
     "lab-category-3d": "سه‌بعدی",
@@ -112,6 +118,8 @@ SHL_RGB_TO_VAR = [
     (re.compile(r"rgba?\(\s*156[\s,]+39[\s,]+176\s*[/,]\s*[\d.]+\s*\)", re.IGNORECASE), "var(--accent-lo)"),
 ]
 
+ORIGIN_URL_RE = re.compile(r"https?://(?:www\.)?sakhtotoolid\.ir([^\s\"'<>)]*)", re.IGNORECASE)
+
 
 def read_text_safe(path, max_bytes=None):
     try:
@@ -155,8 +163,10 @@ def find_fallback_icon(slug):
     candidates = [
         f"../lab-pages/Icons/{slug}.svg",
         f"../lab-pages/Icons/{slug}.png",
+        f"../lab-pages/Icons/{slug}.webp",
         f"../lab-pages/Icons/{slug.replace('-', '_')}.svg",
         f"../lab-pages/Icons/{slug.replace('-', '_')}.png",
+        f"../lab-pages/Icons/{slug.replace('-', '_')}.webp",
     ]
     for rel in candidates:
         full = normalize_rel(LAB_DIR, rel)
@@ -290,7 +300,97 @@ def is_useful_inline_style(txt, st_id):
     return False
 
 
-def optimize_simulator_page(slug, catalog_entry, touched_css):
+def resolve_local_app_href(raw_href, valid_slugs):
+    """Map any sakhtotoolid.ir, root-relative /lab/, or relative simulator href to a valid local path."""
+    if not raw_href:
+        return raw_href, "keep"
+    href = raw_href.strip()
+    if href.startswith(("#", "mailto:", "javascript:", "data:")):
+        return href, "keep"
+
+    # 1. Original site links (https://sakhtotoolid.ir/...)
+    m_origin = ORIGIN_URL_RE.match(href)
+    if m_origin:
+        path = (m_origin.group(1) or "/").split("?")[0].split("#")[0]
+        m_tool = re.match(r"^/(?:lab-pages/tools|lab)/([a-z0-9\-]+)(?:/(?:index\.html)?)?/?$", path, re.IGNORECASE)
+        if m_tool:
+            target_slug = m_tool.group(1).lower()
+            if target_slug in valid_slugs:
+                return f"../{target_slug}/index.html", "rewrite"
+            return None, "remove"
+        if path in ("", "/", "/lab", "/lab/", "/lab/index.html"):
+            return "../index.html", "rewrite"
+        return None, "remove"
+
+    # 2. Root-relative /lab/... or /lab-pages/tools/... links
+    if href.startswith("/"):
+        clean_p = href.split("?")[0].split("#")[0]
+        m_tool = re.match(r"^/(?:lab-pages/tools|lab)/([a-z0-9\-]+)(?:/(?:index\.html)?)?/?$", clean_p, re.IGNORECASE)
+        if m_tool:
+            target_slug = m_tool.group(1).lower()
+            if target_slug in valid_slugs:
+                return f"../{target_slug}/index.html", "rewrite"
+            return None, "remove"
+        if clean_p in ("/", "/lab", "/lab/", "/lab/index.html"):
+            return "../index.html", "rewrite"
+        return None, "remove"
+
+    # 3. Relative simulator links like ../<slug>/ or ../<slug>/index.html
+    m_rel = re.match(r"^\.\./([a-z0-9\-]+)(?:/(?:index\.html)?)?/?$", href.split("?")[0].split("#")[0], re.IGNORECASE)
+    if m_rel:
+        target_slug = m_rel.group(1).lower()
+        if target_slug in valid_slugs:
+            return f"../{target_slug}/index.html", "rewrite"
+        return None, "remove"
+
+    return href, "keep"
+
+
+def sanitize_links_in_sim_root(sim_root, valid_slugs, stats):
+    """Ensure NO button or link inside a simulator points to sakhtotoolid.ir or a missing local tool."""
+    for a in list(sim_root.find_all("a")):
+        raw_href = a.get("href", "")
+        new_href, action = resolve_local_app_href(raw_href, valid_slugs)
+        if action == "rewrite":
+            if raw_href != new_href or a.get("target"):
+                a["href"] = new_href
+                if a.has_attr("target"):
+                    del a["target"]
+                if a.has_attr("rel"):
+                    del a["rel"]
+                stats["rewritten"] += 1
+        elif action == "remove":
+            classes = set(a.get("class") or [])
+            parent_classes = set((a.parent.get("class") or []) if a.parent else [])
+            is_button_link = bool(
+                classes.intersection({"btn-link", "btn", "nav-btn", "card-link", "tool-link"})
+                or parent_classes.intersection({"head-actions", "related-links", "tool-links", "nav-links"})
+            )
+            if is_button_link:
+                a.decompose()
+                stats["removed_buttons"] += 1
+            else:
+                a.unwrap()
+                stats["unwrapped_links"] += 1
+
+    for container in list(sim_root.select(".head-actions")):
+        if not container.find_all(["a", "button"]) and not container.get_text(strip=True):
+            container.decompose()
+
+
+def sanitize_origin_urls_in_text(text, valid_slugs):
+    """Rewrite any remaining sakhtotoolid.ir URLs inside inline or external JS."""
+    def repl(match):
+        full_url = match.group(0)
+        new_href, action = resolve_local_app_href(full_url, valid_slugs)
+        if action == "rewrite" and new_href:
+            return new_href
+        return "../index.html"
+
+    return ORIGIN_URL_RE.sub(repl, text)
+
+
+def optimize_simulator_page(slug, catalog_entry, touched_css, valid_slugs, link_stats):
     page_path = os.path.join(LAB_DIR, slug, "index.html")
     if not os.path.exists(page_path):
         return None
@@ -299,6 +399,20 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
     orig_size = len(raw_html.encode("utf-8"))
     soup = BeautifulSoup(raw_html, "html.parser")
     page_dir = os.path.dirname(page_path)
+
+    # Preserve custom-built app pages (e.g. workshop-calc)
+    if soup.html and soup.html.get("data-custom-tool") == "true":
+        raw_title = soup.title.string if soup.title and soup.title.string else slug
+        title = (catalog_entry.get("title") if catalog_entry else "") or clean_title(raw_title) or slug
+        return {
+            "slug": slug,
+            "title": title,
+            "extra_cats": ["محاسبه‌گرهای مهندسی", "کارگاه و تولید"],
+            "orig_size": orig_size,
+            "new_size": orig_size,
+            "new_css": 1,
+            "custom": True,
+        }
 
     raw_title = soup.title.string if soup.title and soup.title.string else slug
     title = (catalog_entry.get("title") if catalog_entry else "") or clean_title(raw_title) or slug
@@ -329,6 +443,8 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
     ]:
         for el in sim_root.select(junk_sel):
             el.decompose()
+
+    sanitize_links_in_sim_root(sim_root, valid_slugs, link_stats)
 
     kept_css_links = []
     seen_css = set()
@@ -387,21 +503,26 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
         seen_js.add(src)
         kept_ext_scripts.append((src, sc.get("defer") is not None, sc.get("async") is not None))
 
+    sim_root_html = sanitize_origin_urls_in_text(str(sim_root), valid_slugs)
     css_tags = "\n".join(f'  <link rel="stylesheet" href="{href}">' for href in kept_css_links)
     inline_style_tags = "\n".join(f"  <style>{txt}</style>" for txt in kept_inline_styles)
     ext_script_tags = "\n".join(
         f'  <script src="{src}"{" defer" if d else ""}{" async" if a else ""}></script>'
         for src, d, a in kept_ext_scripts
     )
-    inline_script_tags = "\n".join(str(sc) for sc in candidate_inline_scripts)
+    inline_script_tags = "\n".join(
+        sanitize_origin_urls_in_text(str(sc), valid_slugs) for sc in candidate_inline_scripts
+    )
 
     clean_html = f"""<!doctype html>
 <html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-{THEME_VERSION}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>{title} — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){{var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}})();</script>
 {css_tags}
 {inline_style_tags}
@@ -417,7 +538,7 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
     <button type="button" class="st-theme-btn" id="st-theme-toggle">تم روشن</button>
   </nav>
   <div class="st-page">
-{str(sim_root)}
+{sim_root_html}
   </div>
   <script>
     (function(){{
@@ -434,6 +555,9 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
         localStorage.setItem(k, next);
         sync();
       }});
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){{
+        navigator.serviceWorker.register('../../sw.js').catch(function(){{}});
+      }}
     }})();
   </script>
 {ext_script_tags}
@@ -455,6 +579,111 @@ def optimize_simulator_page(slug, catalog_entry, touched_css):
     }
 
 
+def sanitize_external_js_files(valid_slugs):
+    """Ensure no kept JS file under docs/ navigates to sakhtotoolid.ir."""
+    fixed_files = 0
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in files:
+            if not fn.endswith(".js") or fn == "sw.js":
+                continue
+            fpath = os.path.join(root, fn)
+            txt = read_text_safe(fpath)
+            if "sakhtotoolid.ir" not in txt.lower():
+                continue
+            updated = sanitize_origin_urls_in_text(txt, valid_slugs)
+            if updated != txt:
+                with open(fpath, "w", encoding="utf-8") as f:
+                    f.write(updated)
+                fixed_files += 1
+    return fixed_files
+
+
+def ensure_pwa_icons():
+    """Generate 192x192 and 512x512 PNG icons for PWA manifest from existing favicon."""
+    os.makedirs(ASSETS_DIR, exist_ok=True)
+    src_icon = os.path.join(DOCS_DIR, "wp-content", "uploads", "2026", "10", "new_favicon-150x150.png")
+    if not Image or not os.path.exists(src_icon):
+        return False
+    try:
+        with Image.open(src_icon) as im:
+            im = im.convert("RGBA")
+            for sz in (192, 512):
+                out_p = os.path.join(ASSETS_DIR, f"icon-{sz}.png")
+                resized = im.resize((sz, sz), Image.Resampling.LANCZOS)
+                resized.save(out_p, format="PNG", optimize=True)
+        return True
+    except Exception:
+        return False
+
+
+def optimize_heavy_pngs_to_webp():
+    """Convert heavy PNG/JPG assets (>25 KB, excluding favicons/PWA icons) to WebP and update refs."""
+    if not Image:
+        return 0, 0
+
+    converted = {}
+    saved_bytes = 0
+    skip_names = {"new_favicon-150x150.png", "icon-192.png", "icon-512.png"}
+
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in files:
+            if fn in skip_names:
+                continue
+            low = fn.lower()
+            if not low.endswith((".png", ".jpg", ".jpeg")):
+                continue
+            fpath = os.path.join(root, fn)
+            orig_sz = os.path.getsize(fpath)
+            if orig_sz < 25 * 1024:
+                continue
+            webp_path = os.path.splitext(fpath)[0] + ".webp"
+            try:
+                with Image.open(fpath) as im:
+                    if im.mode not in ("RGB", "RGBA"):
+                        im = im.convert("RGBA")
+                    im.save(webp_path, format="WEBP", quality=85, method=6)
+                new_sz = os.path.getsize(webp_path)
+                if new_sz < orig_sz * 0.90:
+                    rel_old = os.path.relpath(fpath, DOCS_DIR).replace("\\", "/")
+                    rel_new = os.path.relpath(webp_path, DOCS_DIR).replace("\\", "/")
+                    converted[rel_old] = rel_new
+                    saved_bytes += (orig_sz - new_sz)
+                    os.remove(fpath)
+                else:
+                    os.remove(webp_path)
+            except Exception:
+                if os.path.exists(webp_path):
+                    try:
+                        os.remove(webp_path)
+                    except Exception:
+                        pass
+
+    if converted:
+        replacements = [(old, new) for old, new in converted.items()]
+        basename_repls = [
+            (os.path.basename(old), os.path.basename(new))
+            for old, new in converted.items()
+        ]
+        for root, _, files in os.walk(DOCS_DIR):
+            for fn in files:
+                if not fn.endswith((".html", ".css", ".js", ".json")):
+                    continue
+                fpath = os.path.join(root, fn)
+                txt = read_text_safe(fpath)
+                updated = txt
+                for old_rel, new_rel in replacements:
+                    if old_rel in updated:
+                        updated = updated.replace(old_rel, new_rel)
+                for old_bn, new_bn in basename_repls:
+                    if old_bn in updated:
+                        updated = updated.replace(old_bn, new_bn)
+                if updated != txt:
+                    with open(fpath, "w", encoding="utf-8") as f:
+                        f.write(updated)
+
+    return len(converted), saved_bytes
+
+
 def build_swiss_hub(simulators, categories_order):
     hub_data = json.dumps(
         {"categories": categories_order, "simulators": simulators},
@@ -466,8 +695,10 @@ def build_swiss_hub(simulators, categories_order):
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../manifest.json">
   <script>(function(){{var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);}})();</script>
   <link rel="stylesheet" href="../assets/swiss-minimal.css?v={THEME_VERSION}">
 </head>
@@ -478,12 +709,16 @@ def build_swiss_hub(simulators, categories_order):
         <h1>آزمایشگاه ساخت و تولید</h1>
         <span class="hub-count" id="count">{len(simulators)} ابزار</span>
       </div>
-      <button type="button" class="st-theme-btn" id="theme-btn">تم روشن</button>
+      <div class="hub-actions">
+        <a class="hub-tool-btn" href="./workshop-calc/index.html">ماشین‌حساب کارگاهی</a>
+        <button type="button" class="hub-offline-btn" id="offline-btn" style="display:none">ذخیره آفلاین</button>
+        <button type="button" class="st-theme-btn" id="theme-btn">تم روشن</button>
+      </div>
     </header>
 
     <div class="hub-controls">
       <div class="hub-search">
-        <input id="q" type="search" placeholder="جستجو در ابزارها (کولیس، تراش، CNC، خم‌کاری، یاتاقان...)" autocomplete="off">
+        <input id="q" type="search" placeholder="جستجو در ابزارها (کولیس، تراش، CNC، خم‌کاری، یاتاقان، ماشین‌حساب...)" autocomplete="off">
         <span class="hub-kbd">Ctrl+K</span>
       </div>
       <div class="hub-cats" id="cats"></div>
@@ -572,6 +807,45 @@ def build_swiss_hub(simulators, categories_order):
 
     renderCats();
     renderGrid();
+
+    // PWA Service Worker & one-click full offline caching (web only)
+    const isTauri = Boolean(window.__TAURI__ || window.__TAURI_INTERNALS__);
+    const offlineBtn = document.getElementById('offline-btn');
+    if (!isTauri && 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {{
+      navigator.serviceWorker.register('../sw.js').then(() => {{
+        if (!offlineBtn) return;
+        offlineBtn.style.display = 'inline-block';
+        if (localStorage.getItem('st_offline_ver') === '{THEME_VERSION}') {{
+          offlineBtn.dataset.state = 'ready';
+          offlineBtn.textContent = 'آفلاین آماده ✓';
+        }}
+        offlineBtn.addEventListener('click', async () => {{
+          offlineBtn.disabled = true;
+          offlineBtn.textContent = 'در حال دانلود...';
+          try {{
+            const resp = await fetch('../offline-manifest.json');
+            const manifest = await resp.json();
+            const urls = manifest.files || [];
+            const cache = await caches.open('st-lab-{THEME_VERSION}');
+            let done = 0;
+            const batchSize = 8;
+            for (let i = 0; i < urls.length; i += batchSize) {{
+              const slice = urls.slice(i, i + batchSize);
+              await Promise.all(slice.map(u => cache.add('../' + u).catch(() => null)));
+              done = Math.min(urls.length, i + slice.length);
+              offlineBtn.textContent = `ذخیره آفلاین (${{Math.round(done * 100 / urls.length)}}%)`;
+            }}
+            localStorage.setItem('st_offline_ver', '{THEME_VERSION}');
+            offlineBtn.dataset.state = 'ready';
+            offlineBtn.textContent = 'آفلاین آماده ✓';
+          }} catch (_) {{
+            offlineBtn.textContent = 'خطا در ذخیره آفلاین';
+          }} finally {{
+            offlineBtn.disabled = false;
+          }}
+        }});
+      }}).catch(() => {{}});
+    }}
   </script>
 </body>
 </html>
@@ -580,8 +854,75 @@ def build_swiss_hub(simulators, categories_order):
         f.write(hub_html)
 
 
+def build_pwa_service_worker():
+    """Generate docs/offline-manifest.json and docs/sw.js for full offline PWA support."""
+    cache_files = []
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in sorted(files):
+            if fn in (".nojekyll", "sw.js", "offline-manifest.json"):
+                continue
+            rel = os.path.relpath(os.path.join(root, fn), DOCS_DIR).replace("\\", "/")
+            cache_files.append(rel)
+
+    manifest_path = os.path.join(DOCS_DIR, "offline-manifest.json")
+    with open(manifest_path, "w", encoding="utf-8") as f:
+        json.dump({"version": THEME_VERSION, "count": len(cache_files), "files": cache_files}, f, ensure_ascii=False)
+
+    sw_js = f"""const CACHE_NAME = 'st-lab-{THEME_VERSION}';
+const CORE_ASSETS = [
+  './',
+  './index.html',
+  './lab/index.html',
+  './lab/workshop-calc/index.html',
+  './manifest.json',
+  './catalog.json',
+  './assets/swiss-minimal.css',
+  './assets/swiss-minimal.css?v={THEME_VERSION}'
+];
+
+self.addEventListener('install', (event) => {{
+  self.skipWaiting();
+  event.waitUntil(
+    caches.open(CACHE_NAME).then((cache) =>
+      Promise.all(CORE_ASSETS.map((url) => cache.add(url).catch(() => null)))
+    )
+  );
+}});
+
+self.addEventListener('activate', (event) => {{
+  event.waitUntil(
+    caches.keys().then((keys) =>
+      Promise.all(keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k)))
+    ).then(() => self.clients.claim())
+  );
+}});
+
+self.addEventListener('fetch', (event) => {{
+  if (event.request.method !== 'GET') return;
+  const reqUrl = new URL(event.request.url);
+  if (reqUrl.origin !== self.location.origin) return;
+
+  event.respondWith(
+    caches.match(event.request, {{ ignoreSearch: true }}).then((cached) => {{
+      if (cached) return cached;
+      return fetch(event.request).then((resp) => {{
+        if (resp && resp.status === 200) {{
+          const copy = resp.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }}
+        return resp;
+      }}).catch(() => caches.match('./lab/index.html'));
+    }})
+  );
+}});
+"""
+    with open(os.path.join(DOCS_DIR, "sw.js"), "w", encoding="utf-8") as f:
+        f.write(sw_js)
+    return len(cache_files)
+
+
 def collect_referenced_files():
-    """Find every asset file under docs/ referenced by HTML, CSS, JS, or catalog.json."""
+    """Find every asset file under docs/ referenced by HTML, CSS, JS, or JSON."""
     referenced = set()
     docs_abs = os.path.abspath(DOCS_DIR)
     lab_abs = os.path.abspath(LAB_DIR)
@@ -600,6 +941,8 @@ def collect_referenced_files():
     for root, _, files in os.walk(DOCS_DIR):
         for fn in files:
             if not fn.endswith((".html", ".css", ".js", ".json")):
+                continue
+            if fn in ("offline-manifest.json", "sw.js"):
                 continue
             fpath = os.path.join(root, fn)
             txt = read_text_safe(fpath)
@@ -694,21 +1037,37 @@ def verify_local_assets():
     return broken
 
 
+def verify_no_origin_links():
+    """Verify ZERO references to sakhtotoolid.ir remain anywhere under docs/."""
+    leaks = []
+    for root, _, files in os.walk(DOCS_DIR):
+        for fn in files:
+            if not fn.endswith((".html", ".css", ".js", ".json")):
+                continue
+            fpath = os.path.join(root, fn)
+            txt = read_text_safe(fpath)
+            for m in ORIGIN_URL_RE.finditer(txt):
+                leaks.append((os.path.relpath(fpath, DOCS_DIR), m.group(0)))
+    return leaks
+
+
 def main():
     catalog_map, cat_order = load_existing_catalog()
     slugs = sorted(
         d for d in os.listdir(LAB_DIR)
         if os.path.isdir(os.path.join(LAB_DIR, d)) and os.path.exists(os.path.join(LAB_DIR, d, "index.html"))
     )
-    print(f"[*] Processing {len(slugs)} simulators and pruning unused assets...", flush=True)
+    valid_slugs = set(slugs)
+    print(f"[*] Processing {len(slugs)} tools, sanitizing links, optimizing assets & building PWA...", flush=True)
 
     touched_css = set()
     final_simulators = []
     errors = []
+    link_stats = {"rewritten": 0, "removed_buttons": 0, "unwrapped_links": 0}
 
     for slug in slugs:
         entry = catalog_map.get(slug, {"slug": slug, "title": "", "icon": "", "categories": []})
-        res = optimize_simulator_page(slug, entry, touched_css)
+        res = optimize_simulator_page(slug, entry, touched_css, valid_slugs, link_stats)
         if not res:
             continue
         if res.get("error"):
@@ -727,6 +1086,15 @@ def main():
                 cat_order.append(c)
 
         icon = entry.get("icon") or find_fallback_icon(slug)
+        if icon:
+            full_ico = normalize_rel(LAB_DIR, icon)
+            if not full_ico or not os.path.exists(full_ico):
+                icon = find_fallback_icon(slug)
+        if slug == "workshop-calc" and not icon:
+            icon = "../lab-pages/Icons/machining-calculator.svg"
+            if not os.path.exists(normalize_rel(LAB_DIR, icon) or ""):
+                icon = ""
+
         final_simulators.append({
             "slug": slug,
             "title": title,
@@ -734,33 +1102,65 @@ def main():
             "categories": cats,
         })
 
+    final_simulators.sort(key=lambda s: (0 if s["slug"] == "workshop-calc" else 1, s["slug"]))
+
     with open(CATALOG_PATH, "w", encoding="utf-8") as f:
         json.dump({"categories": cat_order, "simulators": final_simulators}, f, ensure_ascii=False, indent=2)
 
-    build_swiss_hub(final_simulators, cat_order)
+    js_fixed = sanitize_external_js_files(valid_slugs)
+    icons_ok = ensure_pwa_icons()
+    webp_cnt, webp_saved = optimize_heavy_pngs_to_webp()
 
+    if webp_cnt:
+        with open(CATALOG_PATH, "r", encoding="utf-8") as f:
+            cat_data = json.load(f)
+            final_simulators = cat_data.get("simulators", final_simulators)
+            cat_order = cat_data.get("categories", cat_order)
+
+    build_swiss_hub(final_simulators, cat_order)
     removed_cnt, removed_bytes, removed_dirs, by_area = prune_unused_assets()
+    pwa_count = build_pwa_service_worker()
+
     broken = verify_local_assets()
+    origin_leaks = verify_no_origin_links()
 
     rem_files = 0
     rem_bytes = 0
+    ext_bytes = {}
     for root, _, files in os.walk(DOCS_DIR):
         for fn in files:
             rem_files += 1
-            rem_bytes += os.path.getsize(os.path.join(root, fn))
+            sz = os.path.getsize(os.path.join(root, fn))
+            rem_bytes += sz
+            ext = os.path.splitext(fn)[1].lower() or "(none)"
+            ext_bytes[ext] = ext_bytes.get(ext, 0) + sz
 
-    print("\n================ DEEP CLEANUP SUMMARY ================", flush=True)
-    print(f"Simulators verified:  {len(final_simulators)} / {len(slugs)}", flush=True)
+    print("\n================ BUILD & SANITIZE SUMMARY ================", flush=True)
+    print(f"Tools verified:       {len(final_simulators)} / {len(slugs)}", flush=True)
+    print(f"Links rewritten:      {link_stats['rewritten']}", flush=True)
+    print(f"Origin btns removed:  {link_stats['removed_buttons']}", flush=True)
+    print(f"Origin links unwrapped:{link_stats['unwrapped_links']}", flush=True)
+    print(f"JS files sanitized:   {js_fixed}", flush=True)
+    print(f"PWA icons generated:  {icons_ok} | Offline files indexed: {pwa_count}", flush=True)
+    print(f"PNG -> WebP converted:{webp_cnt} files (saved {webp_saved/1024:.1f} KB)", flush=True)
     print(f"Removed unused files: {removed_cnt} files ({removed_bytes/1024/1024:.2f} MB), {removed_dirs} empty dirs", flush=True)
     for area, (c, b) in by_area.items():
         if c:
             print(f"  - {area}: {c} files ({b/1024/1024:.2f} MB)", flush=True)
     print(f"Remaining in docs/:   {rem_files} files ({rem_bytes/1024/1024:.2f} MB)", flush=True)
+    top_exts = sorted(ext_bytes.items(), key=lambda x: -x[1])[:6]
+    print("  Size by type:       " + ", ".join(f"{e}={b/1024/1024:.2f}MB" for e, b in top_exts), flush=True)
     print(f"Broken local refs:    {len(broken)}", flush=True)
     for src_f, raw_ref in broken[:15]:
         print(f"  [!] {src_f} -> {raw_ref}", flush=True)
+    print(f"Origin domain leaks:  {len(origin_leaks)}", flush=True)
+    for src_f, leak_url in origin_leaks[:15]:
+        print(f"  [!] LEAK {src_f} -> {leak_url}", flush=True)
     print(f"Errors:               {len(errors)}", flush=True)
-    print("======================================================", flush=True)
+    print("==========================================================", flush=True)
+
+    if origin_leaks:
+        raise RuntimeError(f"Found {len(origin_leaks)} remaining sakhtotoolid.ir links!")
 
     r = subprocess.run(
         ["cargo", "test", "--manifest-path", "crates/sim-core/Cargo.toml"],
