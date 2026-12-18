@@ -876,9 +876,9 @@ return;if(window.HT3D){ht3dStart();return}
 ht3d.loading=!0;var st=$('ht3d-stage');if(st&&!st.querySelector('.ht3d-msg')){var m=document.createElement('div');m.className='ht3d-msg';m.textContent='Loading the 3D shop…';st.appendChild(m)}
 function add(src,next){var s=document.createElement('script');s.src=src;s.onload=next;s.onerror=function(){ht3d.loading=!1;ht3d.failed=!0;var x=$('ht3d-stage');if(x)
 x.innerHTML='<div class="ht3d-msg">The 3D view could not be loaded. <button type="button" class="btn btn-ghost" id="ht3d-back">Back to 2D</button></div>';on('ht3d-back','click',function(){setView('2d')})};document.head.appendChild(s)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/heat-treatment/ht3d.js?v='+HT3D_VER,function(){ht3d.loading=!1;ht3dStart()})}
+function mod(){add('../index.html'+HT3D_VER,function(){ht3d.loading=!1;ht3dStart()})}
 if(window.GL3D)
-mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+mod();else add('../index.html',mod)}
 function ht3dStart(){if(ht3d.eng||!window.HT3D)
 return;var st=$('ht3d-stage');if(st)
 st.querySelectorAll('.ht3d-msg').forEach(function(m){m.remove()});ht3d.eng=window.HT3D.create(ht3dHost());if(ht3d.eng.mount(st)){if(ht3d.on)

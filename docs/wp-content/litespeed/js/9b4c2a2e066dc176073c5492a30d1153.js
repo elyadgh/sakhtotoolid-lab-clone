@@ -240,8 +240,8 @@ function dg3dDockSwitch(){const t=$('view-tabs'),dock=$('view-dock'),bar=dg3dOn(
 function dg3dPlaceSpindleBtns(){if(!dg3dOn())return!1;const stage=$('dg3d-stage'),card=$('canvas-card'),btns=$('spindle-btns');if(!stage||!card||!btns)return!0;const r=stage.getBoundingClientRect(),c=card.getBoundingClientRect();if(!r.width)return!0;const phone=r.width<560;btns.classList.toggle('row',phone);btns.style.setProperty('--sp-size',(phone?SPINDLE_BTN_MIN:SPINDLE_BTN_MAX)+'px');const box=btns.getBoundingClientRect();btns.style.left=((r.left-c.left)+r.width-box.width-12)+'px';btns.style.top=((r.top-c.top)+(phone?r.height-box.height-60:Math.min(150,r.height*0.3)))+'px';return!0}
 function dg3dLoad(){if(dg3d.eng||dg3d.loading)return;if(window.DG3D){dg3dStart();return}
 dg3d.loading=!0;function add(src,next){const s=document.createElement('script');s.src=src;s.onload=next;s.onerror=function(){dg3d.loading=!1;const stage=$('dg3d-stage');if(stage)stage.innerHTML='<div class="dg3d-msg">The 3D view could not be loaded. <button type="button" class="dg3d-back">Back to 2D</button></div>';const b=stage&&stage.querySelector('.dg3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(s)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/dial-gauge/dialgauge3d.js?v='+DG3D_VER,function(){dg3d.loading=!1;dg3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+DG3D_VER,function(){dg3d.loading=!1;dg3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function dg3dStart(){if(dg3d.eng||!window.DG3D)return;const stage=$('dg3d-stage');if(stage)stage.querySelectorAll('.dg3d-msg').forEach(function(m){m.remove()});dg3d.eng=window.DG3D.create(dg3dHost());window.__dg3d=dg3d.eng;if(dg3d.eng.mount(stage)){if(dg3d.on)dg3dRemember('3d');dg3d.eng.resetCamera()}else{dg3d.failed=!0;dg3d.on=!1;dg3dRemember('2d');const b=document.querySelector('#view-tabs [data-view="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewTabs()}
 dg3dDockSwitch();render()}

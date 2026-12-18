@@ -219,13 +219,13 @@ S3D.eng.setOn(v==='3d'&&st.mode==='simulate');layout()}
 function addScript(src,cb,fail){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=fail;document.head.appendChild(s)}
 function load3d(){if(S3D.eng||S3D.loading)
 return;S3D.loading=!0;function fail(){S3D.loading=!1;setView('2d')}
-function go(){addScript('https://sakhtotoolid.ir/lab-pages/tools/turbocharger/turbo3d.js?v=2',function(){S3D.loading=!1;if(!window.TC3D){setView('2d');return}
+function go(){addScript('../index.html',function(){S3D.loading=!1;if(!window.TC3D){setView('2d');return}
 var eng=window.TC3D.create();eng.mount($('e3d-stage'));if(!eng.ok){var sw=$('sim-warn');sw.style.display='';sw.textContent=eng.reason||'3D is not available here; showing the 2D drawing.';setView('2d');return}
 S3D.eng=eng;eng.setOn(st.view==='3d'&&st.mode==='simulate')},fail)}
 if(window.GL3D)
-go();else addScript('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',go,fail)}
+go();else addScript('../index.html',go,fail)}
 function loadAnat(){if(SA.fig||SA.loading)
-return;SA.loading=!0;addScript('https://sakhtotoolid.ir/lab-pages/tools/turbocharger/anathomy.js?v=1',function(){SA.loading=!1;if(!window.TCANAT){setView('2d');return}
+return;SA.loading=!0;addScript('../index.html',function(){SA.loading=!1;if(!window.TCANAT){setView('2d');return}
 SA.fig=window.TCANAT.mount($('anat-stage'))},function(){SA.loading=!1;setView('2d')})}
 function host3d(){return{op:op,c:cfg,S:S,angW:angW,crank:crank,time:simT,units:st.units,imp:imp(),flow:flowPhase,cfgKey:cfgKey,fPg:fPg,fT:fT,fTq:fTq,fPow:fPow,wheelSlow:WHEEL_SLOW,engSlow:ENG_SLOW,rgb:D.tempRGB,cycle:D.cycleState,playing:playing}}
 function bind(){buildParams();$('mode-tabs').addEventListener('click',function(e){var b=e.target.closest('.pill');if(b)

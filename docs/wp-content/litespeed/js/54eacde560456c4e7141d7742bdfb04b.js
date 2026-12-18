@@ -230,8 +230,8 @@ function hg3dSync(){const want=hg3dOn();if(want!==hg3d.shown){hg3d.shown=want;co
 if(hg3d.eng)hg3d.eng.setOn(want&&hg3d.vis);}
 function hg3dLoad(){if(hg3d.eng||hg3d.loading)return;if(window.HG3D){hg3dStart();return}
 hg3d.loading=!0;function add(src,next){const s=document.createElement('script');s.src=src;s.onload=next;s.onerror=function(){hg3d.loading=!1;const stage=$('hg3d-stage');if(stage)stage.innerHTML='<div class="hg3d-msg">The 3D view could not be loaded. <button type="button" class="hg3d-back">Back to 2D</button></div>';const b=stage&&stage.querySelector('.hg3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(s)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/height-gauge/heightgauge3d.js?v='+HG3D_VER,function(){hg3d.loading=!1;hg3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+HG3D_VER,function(){hg3d.loading=!1;hg3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function hg3dStart(){if(hg3d.eng||!window.HG3D)return;const stage=$('hg3d-stage');if(stage)stage.querySelectorAll('.hg3d-msg').forEach(function(m){m.remove()});hg3d.eng=window.HG3D.create(hg3dHost());window.__hg3d=hg3d.eng;if(hg3d.eng.mount(stage)){if(hg3d.on)hg3dRemember('3d');hg3d.eng.resetCamera()}else{hg3d.failed=!0;hg3d.on=!1;hg3dRemember('2d');const b=document.querySelector('#view-tabs [data-view="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewTabs()}
 render()}

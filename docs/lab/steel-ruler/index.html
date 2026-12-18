@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v3">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>خط‌کش — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="../../wp-content/litespeed/css/fa461d768ebe321abccd4acefd73e793.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/f65d2a742903210f2a532098a656d5f4.css">
 
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v3">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
 </head>
 <body>
   <nav class="st-bar">
@@ -30,7 +32,7 @@
 <button class="pill" data-value="quiz">Quiz</button></div></div><div class="ctrl-group">
 <span class="ctrl-label">Precision <small class="lc-hint">(LC)</small></span><div aria-label="Least count" class="pill-tabs lc-tabs" role="group">
 <button class="pill lc-pill active" data-lc="1" type="button">1 mm</button>
-<button class="pill lc-pill" data-lc="0.5" type="button">0.5 mm</button></div></div><div class="head-actions"><a aria-label="Open Vernier Caliper" class="btn-link" href="../vernier-caliper/index.html" title="Open Vernier Caliper"><img alt="" height="20" src="../../lab-pages/Icons/Vernier_caliper.png" width="20"/><span class="lbl">Vernier Caliper</span></a><a aria-label="Open Protractor" class="btn-link" href="../protractor/index.html" title="Open Protractor"><img alt="" height="20" src="../../lab-pages/Icons/protractor.png" width="20"/><span class="lbl">Protractor</span></a></div></div><div class="opts-bar" id="opts-bar"><div aria-label="Display units" class="opt-chip opt-units" role="group">
+<button class="pill lc-pill" data-lc="0.5" type="button">0.5 mm</button></div></div><div class="head-actions"><a aria-label="Open Vernier Caliper" class="btn-link" href="../vernier-caliper/index.html" title="Open Vernier Caliper"><img alt="" height="20" src="../../lab-pages/Icons/Vernier_caliper.png" width="20"/><span class="lbl">Vernier Caliper</span></a><a aria-label="Open Protractor" class="btn-link" href="../protractor/index.html" title="Open Protractor"><img alt="" height="20" src="../../lab-pages/Icons/protractor.webp" width="20"/><span class="lbl">Protractor</span></a></div></div><div class="opts-bar" id="opts-bar"><div aria-label="Display units" class="opt-chip opt-units" role="group">
 <span>Unit</span>
 <button class="unit-btn active" data-unit="mm" id="unit-mm" type="button">mm</button>
 <button class="unit-btn" data-unit="cm" id="unit-cm" type="button">cm</button>
@@ -85,6 +87,9 @@
         localStorage.setItem(k, next);
         sync();
       });
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+        navigator.serviceWorker.register('../../sw.js').catch(function(){});
+      }
     })();
   </script>
   <script src="../../wp-content/litespeed/js/c578cc0ad832ed6ebc0aee215619814b.js" defer></script>

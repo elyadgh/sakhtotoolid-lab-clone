@@ -15,6 +15,15 @@
   ],
   "simulators": [
     {
+      "slug": "workshop-calc",
+      "title": "ماشین‌حساب کارگاهی سریع (Rust Engine)",
+      "icon": "../lab-pages/Icons/machining-calculator.svg",
+      "categories": [
+        "محاسبه‌گرهای مهندسی",
+        "کارگاه و تولید"
+      ]
+    },
+    {
       "slug": "area-calculator",
       "title": "محاسبه محیط و مساحت",
       "icon": "../wp-content/uploads/2026/11/area-calculator.svg",
@@ -261,7 +270,7 @@
     {
       "slug": "dial-gauge",
       "title": "ساعت اندیکاتور",
-      "icon": "../wp-content/uploads/2026/11/Dial_gauge.png",
+      "icon": "../wp-content/uploads/2026/11/Dial_gauge.webp",
       "categories": [
         "سه‌بعدی",
         "ابزارآلات اندازه‌گیری"
@@ -668,7 +677,7 @@
     {
       "slug": "pressure-gauge",
       "title": "گیج فشارسنج",
-      "icon": "../wp-content/uploads/2026/11/pressure-gauge.png",
+      "icon": "../wp-content/uploads/2026/11/pressure-gauge.webp",
       "categories": [
         "ابزارآلات اندازه‌گیری"
       ]
@@ -693,7 +702,7 @@
     {
       "slug": "protractor",
       "title": "نقاله",
-      "icon": "../wp-content/uploads/2026/11/protractor.png",
+      "icon": "../wp-content/uploads/2026/11/protractor.webp",
       "categories": [
         "ابزارآلات اندازه‌گیری"
       ]

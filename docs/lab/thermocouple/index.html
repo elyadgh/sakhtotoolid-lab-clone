@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v3">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>ترموکوپل و اثر سیبِک — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="../../wp-content/litespeed/css/fa461d768ebe321abccd4acefd73e793.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/919e9046072503bf0f245050ff9a9d42.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/ab9cdadb2ad801486c510e36d5244033.css">
 
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v3">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
 </head>
 <body>
   <nav class="st-bar">
@@ -31,7 +33,7 @@
 <button class="pill" data-mode="quiz" type="button">Quiz</button>
 <button class="pill" data-mode="tables" type="button">Tables</button></div></div><div class="ctrl-group"><span class="ctrl-label">Units</span><div class="pill-tabs" id="unit-tabs">
 <button class="pill active" data-unit="si" type="button">°C</button>
-<button class="pill" data-unit="imp" type="button">°F</button></div></div><div class="head-actions"><a aria-label="Open Heat Transfer" class="btn-link" href="../heat-transfer/index.html" title="Open Heat Transfer"><img alt="" height="20" src="../../lab-pages/Icons/heat-transfer.svg" width="20"/><span class="lbl">Heat Transfer</span></a><a aria-label="Open Ohm’s Law" class="btn-link" href="https://sakhtotoolid.ir/lab-pages/tools/ohms-law/index.html" title="Open Ohm’s Law"><img alt="" height="20" src="../../lab-pages/Icons/ohms-law.svg" width="20"/><span class="lbl">Ohm’s Law</span></a></div></div><div class="canvas-card" id="canvas-card"><div class="canvas-stage" id="sim-stage"><canvas aria-label="Thermocouple circuit showing two dissimilar metal wires joined at two junctions, one in a heated beaker over a burner and one in a beaker of melting ice, with a centre-zero galvanometer in the upper arm whose needle deflects according to the thermo-EMF, and animated electrons drifting round the loop in the direction set by the two metals" id="sim-canvas" role="img"></canvas><details class="canvas-toggles" id="canvas-toggles">
+<button class="pill" data-unit="imp" type="button">°F</button></div></div><div class="head-actions"><a aria-label="Open Heat Transfer" class="btn-link" href="../heat-transfer/index.html" title="Open Heat Transfer"><img alt="" height="20" src="../../lab-pages/Icons/heat-transfer.svg" width="20"/><span class="lbl">Heat Transfer</span></a></div></div><div class="canvas-card" id="canvas-card"><div class="canvas-stage" id="sim-stage"><canvas aria-label="Thermocouple circuit showing two dissimilar metal wires joined at two junctions, one in a heated beaker over a burner and one in a beaker of melting ice, with a centre-zero galvanometer in the upper arm whose needle deflects according to the thermo-EMF, and animated electrons drifting round the loop in the direction set by the two metals" id="sim-canvas" role="img"></canvas><details class="canvas-toggles" id="canvas-toggles">
 <summary class="cvt-summary" title="Show / hide display options">
 <svg aria-hidden="true" class="cvt-ico" fill="none" height="14" stroke="currentColor" stroke-linecap="round" stroke-width="2" viewbox="0 0 24 24" width="14">
 <line x1="3" x2="21" y1="7" y2="7"></line><circle cx="9" cy="7" fill="var(--surface)" r="2.4"></circle>
@@ -199,6 +201,9 @@
         localStorage.setItem(k, next);
         sync();
       });
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+        navigator.serviceWorker.register('../../sw.js').catch(function(){});
+      }
     })();
   </script>
   <script src="../../wp-content/litespeed/js/c578cc0ad832ed6ebc0aee215619814b.js" defer></script>

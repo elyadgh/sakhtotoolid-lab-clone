@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v3">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>مدار الکتروپنوماتیک — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="../../wp-content/litespeed/css/fa461d768ebe321abccd4acefd73e793.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/cd63a84b72a5793a98039d19b70ded09.css">
 
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v3">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
 </head>
 <body>
   <nav class="st-bar">
@@ -27,7 +29,7 @@
 <button class="pill active" data-mode="simulate">Simulate</button>
 <button class="pill" data-mode="explore">Explore</button>
 <button class="pill" data-mode="practice">Practice</button>
-<button class="pill" data-mode="quiz">Quiz</button></div></div><div class="head-actions"><a aria-label="Open Pneumatic Circuit" class="btn-link" href="../pneumatic-circuit/index.html" title="Open Pneumatic Circuit"><img alt="" height="20" src="../../lab-pages/Icons/pneumatic-circuit.svg" width="20"/><span class="lbl">Pneumatic Circuit</span></a><a aria-label="Open PLC Ladder Logic" class="btn-link" href="https://sakhtotoolid.ir/lab-pages/tools/plc-ladder-logic/index.html" title="Open PLC Ladder Logic"><img alt="" height="20" src="../../lab-pages/Icons/plc-ladder-logic.svg" width="20"/><span class="lbl">PLC Ladder Logic</span></a></div></div><div id="sim-panel"><div class="controls-bar" id="prebuilt-bar">
+<button class="pill" data-mode="quiz">Quiz</button></div></div><div class="head-actions"><a aria-label="Open Pneumatic Circuit" class="btn-link" href="../pneumatic-circuit/index.html" title="Open Pneumatic Circuit"><img alt="" height="20" src="../../lab-pages/Icons/pneumatic-circuit.svg" width="20"/><span class="lbl">Pneumatic Circuit</span></a></div></div><div id="sim-panel"><div class="controls-bar" id="prebuilt-bar">
 <span class="ctrl-label">Pre-Built Circuits</span><div class="pill-tabs" id="prebuilt-tabs">
 <button class="pill" data-circuit="direct-solenoid">Direct Solenoid</button>
 <button class="pill" data-circuit="self-holding">Self-Holding</button>
@@ -140,6 +142,9 @@
         localStorage.setItem(k, next);
         sync();
       });
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+        navigator.serviceWorker.register('../../sw.js').catch(function(){});
+      }
     })();
   </script>
   <script src="../../wp-content/litespeed/js/c578cc0ad832ed6ebc0aee215619814b.js" defer></script>

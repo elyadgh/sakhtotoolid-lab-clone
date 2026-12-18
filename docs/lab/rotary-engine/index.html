@@ -1,16 +1,18 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v3">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>موتور دورانی وانکل — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="../../wp-content/litespeed/css/cb9f5d3e0753b9b240fb0e7a3f61473d.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/a9e706eee11bfbc7c6bc8000f9b2665b.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/ab9cdadb2ad801486c510e36d5244033.css">
 
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v3">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
 </head>
 <body>
   <nav class="st-bar">
@@ -248,6 +250,9 @@ Score: <span id="practice-score">0 / 0</span>
         localStorage.setItem(k, next);
         sync();
       });
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+        navigator.serviceWorker.register('../../sw.js').catch(function(){});
+      }
     })();
   </script>
   <script src="../../wp-content/litespeed/js/c578cc0ad832ed6ebc0aee215619814b.js" defer></script>

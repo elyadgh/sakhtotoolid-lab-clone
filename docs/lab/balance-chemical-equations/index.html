@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v3">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>موازنه شیمیایی — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="../../wp-content/litespeed/css/fa461d768ebe321abccd4acefd73e793.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/b377285774cfc180cea72339aa29ac6f.css">
 
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v3">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
 </head>
 <body>
   <nav class="st-bar">
@@ -30,7 +32,7 @@
 <button class="pill" data-value="quiz">Quiz</button></div></div><div class="head-actions">
 <a aria-label="Open Chemical Bonds" class="btn-link" href="../chemical-bonds/index.html" title="Open Chemical Bonds"><img alt="" height="20" src="../../lab-pages/Icons/chemical-bonds.svg" width="20"/><span class="lbl">Chemical Bonds</span></a>
 <a aria-label="Open Build an Atom" class="btn-link" href="../build-your-atom/index.html" title="Open Build an Atom"><img alt="" height="20" src="../../lab-pages/Icons/build-your-atom.svg" width="20"/><span class="lbl">Build an Atom</span></a>
-<a aria-label="Open Titration Simulator" class="btn-link" href="https://sakhtotoolid.ir/lab-pages/tools/titration/index.html" title="Open Titration Simulator"><img alt="" height="20" src="../../lab-pages/Icons/titration.svg" width="20"/><span class="lbl">Titration</span></a></div></div><section id="sec-simulate"><div class="sim-layout"><div class="sim-left"><div class="panel-title">⚖ Balance the Equation</div><p class="panel-hint">Pick a reaction, then use the <strong>−/+</strong> steppers to set each coefficient. The beam levels and turns lime when both sides carry the same atoms.</p><div class="eq-stage"><div class="eq-line" id="sim-equation"></div><div class="eq-status-row">
+</div></div><section id="sec-simulate"><div class="sim-layout"><div class="sim-left"><div class="panel-title">⚖ Balance the Equation</div><p class="panel-hint">Pick a reaction, then use the <strong>−/+</strong> steppers to set each coefficient. The beam levels and turns lime when both sides carry the same atoms.</p><div class="eq-stage"><div class="eq-line" id="sim-equation"></div><div class="eq-status-row">
 <span class="sim-status bad" id="sim-status">Unbalanced</span></div></div><div class="sim-actions">
 <button class="btn btn-primary" id="btn-auto">⚖ Auto-Balance</button>
 <button class="btn btn-ghost" id="btn-reset">↻ Reset</button>
@@ -73,6 +75,9 @@
         localStorage.setItem(k, next);
         sync();
       });
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+        navigator.serviceWorker.register('../../sw.js').catch(function(){});
+      }
     })();
   </script>
   <script src="../../wp-content/litespeed/js/c578cc0ad832ed6ebc0aee215619814b.js" defer></script>

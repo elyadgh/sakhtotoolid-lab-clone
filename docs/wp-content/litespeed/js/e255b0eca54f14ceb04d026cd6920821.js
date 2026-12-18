@@ -215,8 +215,8 @@ function load3D(cb){if(e3){cb();return}
 if(e3loading)
 return;e3loading=!0;function add(src,next){var sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=function(){e3loading=!1;fail3D('The 3D view could not be loaded.')};document.head.appendChild(sc)}
 var go=function(){var eng=window.SB3D.create();var ok=eng.mount($('sb3d-stage'),{canMove:function(){return!how.on},moveDial:function(x){moveDial(x,!1)},moveStart:function(){stopHow()},orbit:function(){setShotActive(null)},kick:kick});e3loading=!1;if(!ok){fail3D(eng.reason);return}
-e3=eng;cb()};var SB3D_SRC='https://sakhtotoolid.ir/lab-pages/tools/sine-bar/sb3d.js?v=11';if(window.GL3D)
-add(SB3D_SRC,go);else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',function(){add(SB3D_SRC,go)})}
+e3=eng;cb()};var SB3D_SRC='../index.html';if(window.GL3D)
+add(SB3D_SRC,go);else add('../index.html',function(){add(SB3D_SRC,go)})}
 function fail3D(msg){setView('2d',!0);var n=$('sb-note');n.querySelector('span').textContent=msg+' Showing the 2D view.';n.hidden=!1}
 function setView(v,quiet){view=v;document.querySelectorAll('#view-tabs .vt-pill').forEach(function(b){var on=b.dataset.view===v;b.classList.toggle('active',on);b.setAttribute('aria-pressed',on)});$('cam-tabs').hidden=v!=='3d';if(v==='3d'){load3D(function(){if(view!=='3d')
 return;cv.hidden=!0;$('sb3d-stage').hidden=!1;e3.setOn(!0);kick()});if(!quiet&&isPhone()){var n=$('sb-note');n.querySelector('span').textContent='The 3D sine bar is easier to use on a larger screen.';n.hidden=!1}}else{cv.hidden=!1;$('sb3d-stage').hidden=!0;if(e3)

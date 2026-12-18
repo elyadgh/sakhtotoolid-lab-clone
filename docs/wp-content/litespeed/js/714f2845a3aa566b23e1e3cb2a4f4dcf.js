@@ -232,8 +232,8 @@ if(gb3d.eng)gb3d.eng.setOn(want&&gb3d.vis);}
 function gb3dLoad(){if(gb3d.eng||gb3d.loading)return;if(window.GEARBOX3D){gb3dStart();return}
 gb3d.loading=!0;var st0=document.getElementById('gb3d-stage');if(st0&&!st0.querySelector('.cm3d-msg')){var m0=document.createElement('div');m0.className='cm3d-msg cm3d-loading';m0.textContent='Loading the 3D gearbox…';st0.appendChild(m0)}
 function add(src,next){var sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=function(){gb3d.loading=!1;var stage=document.getElementById('gb3d-stage');if(stage)stage.innerHTML='<div class="cm3d-msg">The 3D view could not be loaded. <button type="button" class="cm3d-back btn-ghost">Back to 2D</button></div>';var b=stage&&stage.querySelector('.cm3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(sc)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/gearbox/gearbox3d.js?v='+GB3D_VER,function(){gb3d.loading=!1;gb3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+GB3D_VER,function(){gb3d.loading=!1;gb3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function gb3dStart(){if(gb3d.eng||!window.GEARBOX3D)return;var stage=document.getElementById('gb3d-stage');if(stage)stage.querySelectorAll('.cm3d-msg').forEach(function(m){m.remove()});gb3d.eng=window.GEARBOX3D.create(gb3dHost());window.__gb3d=gb3d.eng;if(gb3d.eng.mount(stage)){if(gb3d.on)gb3dRemember('3d');gb3d.eng.resetCamera()}else{gb3d.failed=!0;gb3d.on=!1;gb3dRemember('2d');var b=document.querySelector('.gb-view-strip [data-view3="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewStrip3()}
 gb3dSync();render()}

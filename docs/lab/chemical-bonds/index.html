@@ -1,15 +1,17 @@
 <!doctype html>
-<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v3">
+<html lang="fa" dir="rtl" data-theme="dark" data-optimized="swiss-v4">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111111">
   <title>پیوندهای شیمیایی — آزمایشگاه ساخت و تولید</title>
   <link rel="icon" href="../../wp-content/uploads/2026/10/new_favicon-150x150.png">
+  <link rel="manifest" href="../../manifest.json">
   <script>(function(){var t=localStorage.getItem('st_theme')||'dark';document.documentElement.setAttribute('data-theme',t);})();</script>
   <link rel="stylesheet" href="../../wp-content/litespeed/css/fa461d768ebe321abccd4acefd73e793.css">
   <link rel="stylesheet" href="../../wp-content/litespeed/css/9a11625fc5f2e63fb9e692bd07b9ddad.css">
 
-  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v3">
+  <link rel="stylesheet" href="../../assets/swiss-minimal.css?v=v4">
 </head>
 <body>
   <nav class="st-bar">
@@ -26,7 +28,7 @@
 <span class="ctrl-label">Mode</span><div class="pill-tabs" id="mode-tabs">
 <button class="pill active" data-value="simulate">Simulate</button>
 <button class="pill" data-value="explore">Explore</button>
-<button class="pill" data-value="quiz">Quiz</button></div></div><div class="head-actions"><a aria-label="Open Build an Atom" class="btn-link" href="../build-your-atom/index.html" title="Open Build an Atom"><img alt="" height="20" src="../../lab-pages/Icons/build-your-atom.svg" width="20"/><span class="lbl">Build an Atom</span></a><a aria-label="Open Acids &amp; Bases" class="btn-link" href="https://sakhtotoolid.ir/lab-pages/tools/chemical-mixing/index.html" title="Open Acids &amp; Bases"><img alt="" height="20" src="../../lab-pages/Icons/chemical-mixing.svg" width="20"/><span class="lbl">Acids &amp; Bases</span></a><a aria-label="Open Titration Simulator" class="btn-link" href="https://sakhtotoolid.ir/lab-pages/tools/titration/index.html" title="Open Titration Simulator"><img alt="" height="20" src="../../lab-pages/Icons/titration.svg" width="20"/><span class="lbl">Titration</span></a></div></div><section id="sec-simulate"><div class="sim-layout"><div class="sim-left"><div class="panel-title">⚗ Build a Compound</div><p class="panel-hint">Select two elements then click <strong>Test Bond</strong>. The reaction engine checks if they can form an ionic or covalent compound.</p><div class="el-legend"><div class="el-legend-item"><div class="el-legend-dot" style="background:#ffd740"></div> Metal</div><div class="el-legend-item"><div class="el-legend-dot" style="background:#1de9b6"></div> Non-metal</div><div class="el-legend-item"><div class="el-legend-dot" style="background:#ea80fc"></div> Noble Gas</div><div class="el-legend-item"><div class="el-legend-dot" style="background:#90a4ae"></div> Metalloid</div></div><div class="element-selector" id="element-selector"></div><div class="selected-elements"><div class="sel-slot" id="sel-slot1"><div class="sel-placeholder">Element 1</div></div><div class="sel-plus">+</div><div class="sel-slot" id="sel-slot2"><div class="sel-placeholder">Element 2</div></div></div><div class="practice-actions">
+<button class="pill" data-value="quiz">Quiz</button></div></div><div class="head-actions"><a aria-label="Open Build an Atom" class="btn-link" href="../build-your-atom/index.html" title="Open Build an Atom"><img alt="" height="20" src="../../lab-pages/Icons/build-your-atom.svg" width="20"/><span class="lbl">Build an Atom</span></a></div></div><section id="sec-simulate"><div class="sim-layout"><div class="sim-left"><div class="panel-title">⚗ Build a Compound</div><p class="panel-hint">Select two elements then click <strong>Test Bond</strong>. The reaction engine checks if they can form an ionic or covalent compound.</p><div class="el-legend"><div class="el-legend-item"><div class="el-legend-dot" style="background:#ffd740"></div> Metal</div><div class="el-legend-item"><div class="el-legend-dot" style="background:#1de9b6"></div> Non-metal</div><div class="el-legend-item"><div class="el-legend-dot" style="background:#ea80fc"></div> Noble Gas</div><div class="el-legend-item"><div class="el-legend-dot" style="background:#90a4ae"></div> Metalloid</div></div><div class="element-selector" id="element-selector"></div><div class="selected-elements"><div class="sel-slot" id="sel-slot1"><div class="sel-placeholder">Element 1</div></div><div class="sel-plus">+</div><div class="sel-slot" id="sel-slot2"><div class="sel-placeholder">Element 2</div></div></div><div class="practice-actions">
 <button class="btn btn-primary" id="btn-test">⚗ Test Bond</button>
 <button class="btn btn-ghost" id="btn-prac-reset">↻ Clear</button></div><div class="result-panel" id="result-panel"><div class="result-placeholder"><div class="result-icon">⚛</div><div>Select two elements and click “Test Bond”.</div></div></div></div><div class="sim-right"><div class="controls-bar"><div class="ctrl-group">
 <span class="ctrl-label">Bond Type</span><div class="pill-tabs" id="bond-type-tabs">
@@ -64,6 +66,9 @@
         localStorage.setItem(k, next);
         sync();
       });
+      if(!window.__TAURI__ && !window.__TAURI_INTERNALS__ && 'serviceWorker' in navigator && (location.protocol==='https:' || location.hostname==='localhost' || location.hostname==='127.0.0.1')){
+        navigator.serviceWorker.register('../../sw.js').catch(function(){});
+      }
     })();
   </script>
   <script src="../../wp-content/litespeed/js/c578cc0ad832ed6ebc0aee215619814b.js" defer></script>

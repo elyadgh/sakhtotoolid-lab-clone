@@ -144,8 +144,8 @@ if(ts3d.eng)ts3d.eng.setOn(want&&ts3d.vis);}
 var CANVAS_LABEL_2D=canvas.getAttribute?canvas.getAttribute('aria-label'):'';function ts3dLoad(){if(ts3d.eng||ts3d.loading)return;if(window.TSE3D){ts3dStart();return}
 ts3d.loading=!0;var st0=document.getElementById('ts3d-stage');if(st0&&!st0.querySelector('.ts3d-msg')){var m0=document.createElement('div');m0.className='ts3d-msg ts3d-boot';m0.textContent='Loading the 3D engine…';st0.appendChild(m0)}
 function add(src,next){var sEl=document.createElement('script');sEl.src=src;sEl.onload=next;sEl.onerror=function(){ts3d.loading=!1;var stage=document.getElementById('ts3d-stage');if(stage)stage.innerHTML='<div class="ts3d-msg">The 3D view could not be loaded. <button type="button" class="ts3d-back">Back to 2D</button></div>';var b=stage&&stage.querySelector('.ts3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(sEl)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/two-stroke-engine/twostroke3d.js?v='+TS3D_VER,function(){ts3d.loading=!1;ts3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+TS3D_VER,function(){ts3d.loading=!1;ts3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function ts3dStart(){if(ts3d.eng||!window.TSE3D)return;var stage=document.getElementById('ts3d-stage');if(stage)stage.querySelectorAll('.ts3d-boot').forEach(function(m){m.remove()});ts3d.eng=window.TSE3D.create(ts3dHost());window.__ts3d=ts3d.eng;ts3dWatch();if(ts3d.eng.mount(stage)){ts3d.eng.resetCamera();if(ts3d.on)ts3dMobileNote();}else{ts3d.failed=!0;ts3d.on=!1;var b=document.querySelector('.tse-view-strip [data-view="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewStrip();resizeCanvas()}
 ts3dSync();draw()}

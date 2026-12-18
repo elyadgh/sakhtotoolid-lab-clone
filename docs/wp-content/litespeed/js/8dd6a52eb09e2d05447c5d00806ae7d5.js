@@ -452,8 +452,8 @@ function hl3dKick(){if(!hl3dOn()||expRAF||hl3d.kickId)return;hl3d.kickId=request
 function hl3dSync(){var on=hl3dOn(),stage=$('#hl3d-stage');var dim=$('#dim-tabs');if(dim)dim.hidden=mode!=='experiment';if(!stage)return;cvs.style.display=on?'none':'';if(stage.hidden===on)stage.hidden=!on;var card=cvs.parentNode;if(card&&card.classList)card.classList.toggle('view-3d',on);if(hl3d.eng){if(!!hl3d.eng.on!==on)hl3d.eng.setOn(on);}}
 function hl3dLoad(){if(hl3d.eng||hl3d.loading)return;if(window.HL3D){hl3dStart();return}
 hl3d.loading=!0;var stage=$('#hl3d-stage');stage.innerHTML='<div class="e3d-view"><div class="e3d-msg">Setting up the 3D bench…</div></div>';function add(src,next){var sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=function(){hl3d.loading=!1;hl3d.failed=!0;stage.innerHTML='';syncDimTabs();render()};document.head.appendChild(sc)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/hookes-law/hookes3d.js?v='+HL3D_VER,function(){hl3d.loading=!1;hl3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+HL3D_VER,function(){hl3d.loading=!1;hl3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function hl3dStart(){if(hl3d.eng||!window.HL3D)return;var eng=window.HL3D.create($('#hl3d-stage'),hl3dHost());if(!eng||eng.failed){hl3d.failed=!0;var b3=document.querySelector('#dim-tabs [data-dim="3d"]');if(b3)b3.disabled=!0;syncDimTabs();render();return}
 hl3d.eng=eng;eng.setOn(hl3dOn());if(hl3d.on)hl3dMobileNote();render()}
 function hl3dIsPhone(){try{return!!(window.matchMedia&&window.matchMedia('(max-width: 720px), (pointer: coarse) and (max-width: 900px)').matches)}catch(e){return!1}}

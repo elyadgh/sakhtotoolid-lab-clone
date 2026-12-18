@@ -279,11 +279,11 @@ if(S3D.eng)
 S3D.eng.setOn(v==='3d'&&st.mode==='simulate');layout()}
 function load3d(){if(S3D.eng||S3D.loading)
 return;S3D.loading=!0;function add(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=function(){S3D.loading=!1;setView('2d')};document.head.appendChild(s)}
-function go(){add('https://sakhtotoolid.ir/lab-pages/tools/radial-engine/radial3d.js?v=3',function(){S3D.loading=!1;if(!window.RAD3D){setView('2d');return}
+function go(){add('../index.html',function(){S3D.loading=!1;if(!window.RAD3D){setView('2d');return}
 var eng=window.RAD3D.create();eng.mount($('e3d-stage'));if(!eng.ok){var sw=$('sim-warn');sw.style.display='';sw.textContent=eng.reason||'3D is not available here; showing the 2D drawing.';setView('2d');return}
 S3D.eng=eng;eng.setOn(st.view==='3d'&&st.mode==='simulate')})}
 if(window.GL3D)
-go();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',go)}
+go();else add('../index.html',go)}
 function host3d(){var c=calc();return{key:['nCyl','bore','stroke','lambda','kappa','cr'].map(function(k){return st[k]}).join('|'),C:c,theta:theta,sel:clamp(st.sel,1,c.N),units:st.units,gasStyle:gasStyle,fP:fP,fT:fT,fTq:fTq,exhaustLift:function(num){var psi=C.phaseOf(theta,c.cyls[num-1]);return lift(psi,540-c.vt.evo,720+c.vt.evc)},select:function(num){selectCylinder(num)}}}
 function bind(){buildParams();$('mode-tabs').addEventListener('click',function(e){var b=e.target.closest('.pill');if(b)
 setMode(b.dataset.value);});$('btn-play').addEventListener('click',togglePlay);$('btn-step').addEventListener('click',stepStroke);$('btn-reset').addEventListener('click',resetAll);$('btn-explain').addEventListener('click',function(){if(tour.on)

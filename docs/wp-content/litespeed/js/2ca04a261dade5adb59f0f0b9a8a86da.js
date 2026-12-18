@@ -359,8 +359,8 @@ if(dm3d.eng)dm3d.eng.setOn(want&&dm3d.vis);}
 function dm3dLoad(){if(dm3d.eng||dm3d.loading)return;if(window.DM3D){dm3dStart();return}
 dm3d.loading=!0;var st0=document.getElementById('dm3d-stage');if(st0&&!st0.querySelector('.dm3d-msg')){var m0=document.createElement('div');m0.className='dm3d-msg dm3d-loading';m0.textContent='Loading the 3D drill press…';st0.appendChild(m0)}
 function add(src,next){var sEl=document.createElement('script');sEl.src=src;sEl.onload=next;sEl.onerror=function(){dm3d.loading=!1;var stage=document.getElementById('dm3d-stage');if(stage)stage.innerHTML='<div class="dm3d-msg">The 3D view could not be loaded. <button type="button" class="dm3d-back">Back to 2D</button></div>';var b=stage&&stage.querySelector('.dm3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(sEl)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/drilling-machine/drilling3d.js?v='+DM3D_VER,function(){dm3d.loading=!1;dm3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+DM3D_VER,function(){dm3d.loading=!1;dm3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function dm3dStart(){if(dm3d.eng||!window.DM3D)return;var stage=document.getElementById('dm3d-stage');if(stage)stage.querySelectorAll('.dm3d-msg').forEach(function(m){m.remove()});dm3d.eng=window.DM3D.create(dm3dHost());dm3dWatch();window.__dm3d=dm3d.eng;if(dm3d.eng.mount(stage)){if(dm3d.on)dm3dRemember('3d');dm3d.eng.resetCamera()}else{dm3d.failed=!0;dm3d.on=!1;dm3dRemember('2d');var b=document.querySelector('.dm-view-strip [data-view="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewStrip()}
 dm3dSync();drawMachine()}

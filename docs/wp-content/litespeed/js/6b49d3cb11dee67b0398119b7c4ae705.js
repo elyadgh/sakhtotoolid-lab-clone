@@ -416,8 +416,8 @@ if(utm3d.eng)utm3d.eng.setOn(want&&utm3d.vis);}
 function utm3dLoad(){if(utm3d.eng||utm3d.loading)return;if(window.UTM3D){utm3dStart();return}
 utm3d.loading=!0;var st0=$('utm3d-stage');if(st0&&!st0.querySelector('.cm3d-msg')){var m0=document.createElement('div');m0.className='cm3d-msg cm3d-loading';m0.textContent='Loading the 3D lab…';st0.appendChild(m0)}
 function add(src,next){var s=document.createElement('script');s.src=src;s.onload=next;s.onerror=function(){utm3d.loading=!1;var stage=$('utm3d-stage');if(stage)stage.innerHTML='<div class="cm3d-msg">The 3D view could not be loaded. <button type="button" class="cm3d-back btn btn-ghost">Back to 2D</button></div>';var b=stage&&stage.querySelector('.cm3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(s)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/utm-testing/utm3d.js?v='+UTM3D_VER,function(){utm3d.loading=!1;utm3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+UTM3D_VER,function(){utm3d.loading=!1;utm3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function utm3dStart(){if(utm3d.eng||!window.UTM3D)return;var stage=$('utm3d-stage');if(stage)stage.querySelectorAll('.cm3d-msg').forEach(function(m){m.remove()});utm3d.eng=window.UTM3D.create(utm3dHost());window.__utm3d=utm3d.eng;if(utm3d.eng.mount(stage)){if(utm3d.on)utm3dRemember('3d');utm3d.eng.resetCamera()}else{utm3d.failed=!0;utm3d.on=!1;utm3dRemember('2d');var b=document.querySelector('.utm-view-strip [data-view="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewStrip()}
 utm3dSync();drawMachine()}

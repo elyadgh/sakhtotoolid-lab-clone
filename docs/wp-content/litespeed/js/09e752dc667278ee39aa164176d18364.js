@@ -304,11 +304,11 @@ if(S3D.eng)
 S3D.eng.setOn(v==='3d'&&st.mode==='simulate');layout()}
 function load3d(){if(S3D.eng||S3D.loading)
 return;S3D.loading=!0;function add(src,cb){var s=document.createElement('script');s.src=src;s.onload=cb;s.onerror=function(){S3D.loading=!1;setView('2d')};document.head.appendChild(s)}
-function go(){add('https://sakhtotoolid.ir/lab-pages/tools/rotary-engine/rotary3d.js?v=2',function(){S3D.loading=!1;if(!window.RE3D){setView('2d');return}
+function go(){add('../index.html',function(){S3D.loading=!1;if(!window.RE3D){setView('2d');return}
 var eng=window.RE3D.create();eng.mount($('e3d-stage'));if(!eng.ok){var sw=$('sim-warn');sw.style.display='';sw.textContent=eng.reason||'3D is not available here; showing the 2D section.';setView('2d');return}
 S3D.eng=eng;eng.setOn(st.view==='3d'&&st.mode==='simulate')})}
 if(window.GL3D)
-go();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',go)}
+go();else add('../index.html',go)}
 function host3d(){var c=calc();return{key:[c.st.e,c.st.R,c.st.b,c.st.nRot,c.cr.toFixed(3),c.st.intake,c.st.exhaust,c.st.ipo,c.st.ipc,c.st.epo,c.st.epc].join('|'),C:c,phi:phi,units:st.units,gasStyle:gasStyle,portAlphas:portAlphas,plugA:PLUG_A,fP:fP,fT:fT,fV:fV,fTq:fTq,fPow:fPow,strokes:[0,1,2].map(function(k){return C.STROKES[C.strokeOf(C.phaseOf(phi,k))]}),playing:playing,dragShaft:function(dDeg){if(playing)
 togglePlay();phi=C.mod(phi+dDeg,1080);readoutsLive()}}}
 function bind(){buildParams();$('mode-tabs').addEventListener('click',function(e){var b=e.target.closest('.pill');if(b)

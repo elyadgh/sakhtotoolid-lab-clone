@@ -256,8 +256,8 @@ if(lm3d.eng)lm3d.eng.setOn(want&&lm3d.vis);}
 function lm3dLoad(){if(lm3d.eng||lm3d.loading)return;if(window.LATHE3D){lm3dStart();return}
 lm3d.loading=!0;var st0=$('lm3d-stage');if(st0&&!st0.querySelector('.cm3d-msg')){var m0=document.createElement('div');m0.className='cm3d-msg cm3d-loading';m0.textContent='Loading the 3D lathe…';st0.appendChild(m0)}
 function add(src,next){var sc=document.createElement('script');sc.src=src;sc.onload=next;sc.onerror=function(){lm3d.loading=!1;var stage=$('lm3d-stage');if(stage)stage.innerHTML='<div class="cm3d-msg">The 3D view could not be loaded. <button type="button" class="cm3d-back btn-ghost">Back to 2D</button></div>';var b=stage&&stage.querySelector('.cm3d-back');if(b)b.addEventListener('click',function(){setView3d('2d')})};document.head.appendChild(sc)}
-function mod(){add('https://sakhtotoolid.ir/lab-pages/tools/lathe-machine/lathe3d.js?v='+LM3D_VER,function(){lm3d.loading=!1;lm3dStart()})}
-if(window.GL3D)mod();else add('https://sakhtotoolid.ir/lab-pages/shared/mehr_3/gl3d.js?v=3',mod)}
+function mod(){add('../index.html'+LM3D_VER,function(){lm3d.loading=!1;lm3dStart()})}
+if(window.GL3D)mod();else add('../index.html',mod)}
 function lm3dStart(){if(lm3d.eng||!window.LATHE3D)return;var stage=$('lm3d-stage');if(stage)stage.querySelectorAll('.cm3d-msg').forEach(function(m){m.remove()});lm3d.eng=window.LATHE3D.create(lm3dHost());window.__lm3d=lm3d.eng;if(lm3d.eng.mount(stage)){if(lm3d.on)lm3dRemember('3d');lm3d.eng.resetCamera();if(!state.running)state.feedOn=!1}else{lm3d.failed=!0;lm3d.on=!1;lm3dRemember('2d');var b=document.querySelector('.lm-view3 [data-view3="3d"]');if(b){b.disabled=!0;b.title='3D needs WebGL, which this browser could not start'}
 syncViewStrip3()}
 lm3dSync();drawMachine()}
